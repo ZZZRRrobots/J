@@ -4,7 +4,7 @@
    ANIMATIONS
 ======================================== */
 
-/* Floating atmosphere */
+/* Atmosphere */
 
 @keyframes float-slow {
     0%, 100% {
@@ -36,7 +36,7 @@
     }
 }
 
-/* Glowing text */
+/* Text glow */
 
 @keyframes text-glow {
     0%, 100% {
@@ -50,22 +50,22 @@
     }
 }
 
-/* Flower atmosphere */
-/* Original flower colors remain unchanged */
+/* Flower
+   Preserve the renderer's original colors.
+   Only animate opacity; do not recolor or filter it.
+*/
 
 .flower-container {
-    animation: flower-breathe 7s ease-in-out infinite;
+    animation: flower-presence 7s ease-in-out infinite;
 }
 
-@keyframes flower-breathe {
+@keyframes flower-presence {
     0%, 100% {
-        opacity: 0.65;
-        filter: brightness(0.85);
+        opacity: 0.88;
     }
 
     50% {
         opacity: 1;
-        filter: brightness(1.2);
     }
 }
 
@@ -73,6 +73,18 @@
 
 .time-unit span {
     animation: countdown-glow 4s ease-in-out infinite;
+}
+
+.time-unit:nth-of-type(3) span {
+    animation-delay: 0.5s;
+}
+
+.time-unit:nth-of-type(5) span {
+    animation-delay: 1s;
+}
+
+.time-unit:nth-of-type(7) span {
+    animation-delay: 1.5s;
 }
 
 @keyframes countdown-glow {
@@ -122,6 +134,7 @@
     animation: ascii-explosion 2.5s ease-out forwards;
     animation-delay: var(--delay, 0s);
     pointer-events: none;
+    will-change: transform, opacity;
 }
 
 @keyframes ascii-explosion {
@@ -238,7 +251,7 @@ body.universe-explosion #universe {
     animation: star-twinkle 3s ease-in-out infinite;
 }
 
-/* Letter appearance */
+/* Letter */
 
 .letter-container {
     animation: letter-appear 2s ease both;
