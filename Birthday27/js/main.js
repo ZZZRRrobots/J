@@ -2,47 +2,59 @@
 document.addEventListener("DOMContentLoaded", () => {
     console.log("JAIDAA — Birthday Universe 2027");
 
-    // Start the background ASCII universe.
-    if (window.initializeAscii) {
-        window.initializeAscii();
-    }
+    const $ = (id) => document.getElementById(id);
 
-    // Initialize the 3D lily.
-    if (window.initializeFlower) {
-        window.initializeFlower();
-    }
+    const scenes = {
+        home: $("home-section"),
+        reveal: $("reveal-section"),
+        photos: $("photos-section"),
+        memories: $("memories-section"),
+        letter: $("letter-section"),
+        final: $("final-section")
+    };
 
-    // Prepare the butterfly canvas.
-    if (window.initializeButterflies) {
-        window.initializeButterflies();
-    }
+    let currentScene = "home";
+    let revealStarted = false;
+    let memoriesStarted = false;
+    let letterStarted = false;
 
-    // Prepare the interactive memories.
-    if (window.initializeMemories) {
-        window.initializeMemories();
-    }
+    // --------------------------------
+    // Scene controller
+    // --------------------------------
 
-    // Start the countdown.
-    if (window.initializeCountdown) {
-        window.initializeCountdown();
-    }
+    function showScene(name) {
+        if (!scenes[name]) {
+            console.warn("Unknown scene:", name);
+            return;
+        }
 
-    // Birthday unlock button.
-    const unlockButton = document.getElementById("unlock-button");
+        Object.entries(scenes).forEach(([key, scene]) => {
+            if (!scene) return;
 
-    if (unlockButton) {
-        unlockButton.addEventListener("click", async () => {
-            unlockButton.disabled = true;
-            await window.playBirthdayReveal?.();
-            unlockButton.disabled = false;
+            scene.classList.toggle("active", key === name);
+            scene.classList.remove("fade-out");
         });
+
+        currentScene = name;
+        console.log("Current scene:", name);
     }
 
-    // When the countdown reaches zero.
+    // --------------------------------
+    // Initial systems
+    // --------------------------------
+
+    window.initializeAscii?.();
+    window.initializeFlower?.();
+    window.initializeCountdown?.();
+
+    // --------------------------------
+    // Birthday countdown completion
+    // --------------------------------
+
     window.addEventListener("birthday:started", () => {
-        const countdown = document.getElementById("countdown");
-        const message = document.getElementById("countdown-message");
-        const unlock = document.getElementById("unlock-button");
+        const countdown = $("countdown");
+        const message = $("countdown-message");
+        const unlock = $("unlock-button");
 
         if (countdown) countdown.classList.add("hidden");
 
@@ -52,28 +64,92 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         setTimeout(() => {
-            if (message) message.classList.remove("visible");
-            if (unlock) unlock.classList.add("visible");
+            message?.classList.remove("visible");
+            unlock?.classList.add("visible");
         }, 2500);
     });
 
-    // Read the letter.
-    const letterButton = document.getElementById("read-letter");
+    // --------------------------------
+    // Birthday reveal
+    // --------------------------------
 
-    if (letterButton) {
-        letterButton.addEventListener("click", () => {
-            window.showBirthdayLetter?.();
-        });
-    }
+    const unlockButton = $("unlock-button");
 
-    // Close a memory message.
-    const closeMemory = document.getElementById("close-memory");
+    unlockButton?.addEventListener("click", async () => {
+        if (revealStarted) return;
 
-    if (closeMemory) {
-        closeMemory.addEventListener("click", () => {
-            window.closeMemoryMessage?.();
-        });
-    }
+        revealStarted = true;
+        unlockButton.disabled = true;
+
+        showScene("reveal");
+
+        window.initializeButterflies?.();
+
+        try {
+            await window.playBirthdayReveal?.();
+        } catch (error) {
+            console.error("Birthday reveal failed:", error);
+            revealStarted = false;
+            unlockButton.disabled = false;
+        }
+    });
+
+    // --------------------------------
+    // Photo sequence
+    // --------------------------------
+
+    window.startPhotoSequence = async () => {
+        showScene("photos");
+
+        if (!window.showBirthdayPhoto ||
+            !window.transformPhotoToAscii) {
+            console.warn("Photo system is not ready.");
+            return;
+        }
+
+        window.showBirthdayPhoto(0);
+        await window.transformPhotoToAscii();
+    };
+
+    // --------------------------------
+    // Memories
+    // --------------------------------
+
+    window.enterMemories = () => {
+        if (memoriesStarted) return;
+
+        memoriesStarted = true;
+        showScene("memories");
+        window.initializeMemories?.();
+    };
+
+    // --------------------------------
+    // Read personal letter
+    // --------------------------------
+
+    $("read-letter")?.addEventListener("click", () => {
+        if (letterStarted) return;
+
+        letterStarted = true;
+        showScene("letter");
+        window.showBirthdayLetter?.();
+    });
+
+    // --------------------------------
+    // Close memory message
+    // --------------------------------
+
+    $("close-memory")?.addEventListener("click", () => {
+        window.closeMemoryMessage?.();
+    });
+
+    // --------------------------------
+    // Final screen
+    // --------------------------------
+
+    window.showFinalScene = () => {
+        showScene("final");
+    };
 
     console.log("Birthday universe initialized.");
 });
