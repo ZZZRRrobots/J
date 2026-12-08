@@ -1,130 +1,105 @@
 
 const Transitions = (() => {
-    let running = false;
-
     const sleep = (ms) =>
         new Promise(resolve => setTimeout(resolve, ms));
 
-    function get(id) {
-        return document.getElementById(id);
-    }
+    const $ = (id) => document.getElementById(id);
 
-    function show(id) {
-        const element = get(id);
-        if (element) element.classList.add("active");
-    }
-
-    function hide(id) {
-        const element = get(id);
-        if (element) element.classList.remove("active");
-    }
-
-    function setText(id, text) {
-        const element = get(id);
-        if (element) element.textContent = text;
-    }
-
-    function createBurst() {
-        const layer = get("ascii-burst");
-        if (!layer) return;
-
-        layer.replaceChildren();
-
-        const characters = "01*.:+✦ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-        const amount = 100;
-
-        for (let i = 0; i < amount; i++) {
-            const particle = document.createElement("span");
-
-            particle.className = "burst-particle";
-            particle.textContent =
-                characters[Math.floor(Math.random() * characters.length)];
-
-            particle.style.setProperty("--x", `${Math.random() * 100}vw`);
-            particle.style.setProperty("--y", `${Math.random() * 100}vh`);
-            particle.style.setProperty("--delay", `${Math.random() * 0.6}s`);
-            particle.style.setProperty("--angle", `${Math.random() * 360}deg`);
-
-            layer.appendChild(particle);
-        }
-    }
-
-    function createBirthdayText() {
-        const container = get("birthday-title");
-        if (!container) return;
-
-        container.replaceChildren();
-
-        const text = "HAPPY SWEET 16";
-
-        for (const character of text) {
-            const span = document.createElement("span");
-
-            span.className = "birthday-character";
-            span.textContent = character === " " ? "\u00a0" : character;
-
-            container.appendChild(span);
-        }
-    }
+    let running = false;
 
     async function pullEverythingInward() {
         document.body.classList.add("universe-collapse");
-        await sleep(1800);
+        await sleep(1600);
     }
 
     async function explodeIntoCharacters() {
-        createBurst();
-        show("ascii-burst");
-
         document.body.classList.remove("universe-collapse");
         document.body.classList.add("universe-explosion");
 
-        await sleep(1600);
+        const burst = $("ascii-burst");
 
-        hide("ascii-burst");
-        document.body.classList.remove("universe-explosion");
+        if (burst) {
+            burst.innerHTML = "";
+
+            const characters = "01*+.:;@#$%&";
+
+            for (let i = 0; i < 140; i++) {
+                const particle = document.createElement("span");
+
+                particle.className = "burst-particle";
+                particle.textContent =
+                    characters[Math.floor(Math.random() * characters.length)];
+
+                particle.style.setProperty(
+                    "--x",
+                    `${(Math.random() - 0.5) * window.innerWidth * 1.5}px`
+                );
+
+                particle.style.setProperty(
+                    "--y",
+                    `${(Math.random() - 0.5) * window.innerHeight * 1.5}px`
+                );
+
+                particle.style.setProperty(
+                    "--delay",
+                    `${Math.random() * 0.6}s`
+                );
+
+                particle.style.setProperty(
+                    "--angle",
+                    `${Math.random() * 720 - 360}deg`
+                );
+
+                burst.appendChild(particle);
+            }
+        }
+
+        await sleep(2600);
     }
 
     async function assembleBirthdayTitle() {
-        createBirthdayText();
-        show("birthday-title");
+        const title = $("birthday-title");
 
-        const characters = document.querySelectorAll(
-            ".birthday-character"
-        );
+        if (!title) return;
 
-        characters.forEach((character, index) => {
-            character.style.setProperty(
-                "--character-delay",
-                `${index * 0.12}s`
-            );
+        title.innerHTML = "";
 
-            character.classList.add("assemble");
+        const text = "HAPPY SWEET 16";
+
+        [...text].forEach((character, index) => {
+            const span = document.createElement("span");
+
+            span.className = "birthday-character";
+            span.textContent = character === " " ? "\u00A0" : character;
+
+            span.style.animationDelay = `${index * 0.12}s`;
+
+            title.appendChild(span);
+
+            requestAnimationFrame(() => {
+                span.classList.add("assemble");
+            });
         });
 
-        await sleep(3200);
+        await sleep(text.length * 120 + 1200);
     }
 
     async function transformIntoButterflies() {
-        const title = get("birthday-title");
+        const title = $("birthday-title");
+        const canvas = $("butterfly-canvas");
 
         if (title) {
-            title.classList.add("title-dissolve");
+            title.style.transition = "opacity 1.2s ease";
+            title.style.opacity = "0";
         }
 
-        await sleep(900);
-
-        if (title) {
-            title.classList.remove("active");
+        if (canvas) {
+            canvas.style.opacity = "1";
         }
 
-        show("butterfly-canvas");
+        window.releaseButterflies?.(24);
 
-        if (window.releaseButterflies) {
-            window.releaseButterflies(24);
-        }
-
-        await sleep(4000);
+        await sleep(3500);
     }
 
     async function playBirthdayReveal() {
@@ -138,12 +113,14 @@ const Transitions = (() => {
             await assembleBirthdayTitle();
             await transformIntoButterflies();
 
-            // Continue into the photo sequence.
             if (window.startPhotoSequence) {
                 await window.startPhotoSequence();
+            } else {
+                window.enterMemories?.();
             }
         } catch (error) {
-            console.error("Birthday reveal failed:", error);
+            console.error("Reveal animation error:", error);
+            throw error;
         } finally {
             running = false;
         }
