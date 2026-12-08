@@ -322,3 +322,28 @@
         transform: scale(1.2);
     }
 }
+
+#birthday-scene {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse at center, #101326 0%, #050509 75%);
+}
+
+#ascii-show,
+.ascii-stars {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+#ascii-show {
+    z-index: 2;
+}
+
+.ascii-stars {
+    z-index: 1;
+}
