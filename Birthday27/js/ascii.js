@@ -1,7 +1,6 @@
 
 const ASCII = (() => {
     const BACKGROUND_CHARS = "01アイウエオカキクケコ✦.:*+";
-    const GLYPHS = "01.:*+x#%@";
 
     let backgroundCanvas;
     let backgroundContext;
@@ -17,6 +16,8 @@ const ASCII = (() => {
     let initialized = false;
     let refreshFrame = null;
 
+    const originalStyles = new WeakMap();
+
     const targets = [
         "#jaidaa-name",
         "#days",
@@ -25,11 +26,13 @@ const ASCII = (() => {
         "#seconds"
     ];
 
-    const particleNames = new Map();
-
     function random(min, max) {
         return Math.random() * (max - min) + min;
     }
+
+    /* =====================================
+       BACKGROUND ASCII UNIVERSE
+    ===================================== */
 
     function createBackgroundParticles() {
         backgroundParticles = [];
@@ -37,7 +40,7 @@ const ASCII = (() => {
         const count = Math.min(
             150,
             Math.floor(
-                (window.innerWidth * window.innerHeight) / 6500
+                window.innerWidth * window.innerHeight / 6500
             )
         );
 
@@ -45,13 +48,16 @@ const ASCII = (() => {
             backgroundParticles.push({
                 x: random(0, window.innerWidth),
                 y: random(0, window.innerHeight),
+
                 char: BACKGROUND_CHARS[
                     Math.floor(random(0, BACKGROUND_CHARS.length))
                 ],
+
                 size: random(9, 15),
                 speed: random(0.08, 0.32),
                 drift: random(-0.12, 0.12),
                 opacity: random(0.12, 0.55),
+
                 color: Math.random() > 0.75
                     ? "#e8d4a9"
                     : Math.random() > 0.45
@@ -64,15 +70,26 @@ const ASCII = (() => {
     function resizeBackground() {
         if (!backgroundCanvas || !backgroundContext) return;
 
-        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+        const ratio = Math.min(
+            window.devicePixelRatio || 1,
+            2
+        );
 
-        backgroundCanvas.width = window.innerWidth * ratio;
-        backgroundCanvas.height = window.innerHeight * ratio;
+        backgroundCanvas.width =
+            window.innerWidth * ratio;
 
-        backgroundCanvas.style.width = window.innerWidth + "px";
-        backgroundCanvas.style.height = window.innerHeight + "px";
+        backgroundCanvas.height =
+            window.innerHeight * ratio;
 
-        backgroundContext.setTransform(ratio, 0, 0, ratio, 0, 0);
+        backgroundCanvas.style.width =
+            window.innerWidth + "px";
+
+        backgroundCanvas.style.height =
+            window.innerHeight + "px";
+
+        backgroundContext.setTransform(
+            ratio, 0, 0, ratio, 0, 0
+        );
 
         createBackgroundParticles();
     }
@@ -121,8 +138,13 @@ const ASCII = (() => {
 
         ctx.globalAlpha = 1;
 
-        backgroundAnimation = requestAnimationFrame(drawBackground);
+        backgroundAnimation =
+            requestAnimationFrame(drawBackground);
     }
+
+    /* =====================================
+       ASCII DECORATIONS
+    ===================================== */
 
     function drawDecoration() {
         if (!decorationCanvas || !decorationContext) return;
@@ -131,12 +153,17 @@ const ASCII = (() => {
 
         if (!rect.width || !rect.height) return;
 
-        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+        const ratio = Math.min(
+            window.devicePixelRatio || 1,
+            2
+        );
 
         decorationCanvas.width = rect.width * ratio;
         decorationCanvas.height = rect.height * ratio;
 
-        decorationContext.setTransform(ratio, 0, 0, ratio, 0, 0);
+        decorationContext.setTransform(
+            ratio, 0, 0, ratio, 0, 0
+        );
 
         const ctx = decorationContext;
 
@@ -145,7 +172,7 @@ const ASCII = (() => {
         const centerX = rect.width / 2;
         const centerY = rect.height / 2;
 
-        const flowerPatterns = [
+        const patterns = [
             { radius: 26, petals: 8, glyph: "*" },
             { radius: 48, petals: 12, glyph: "+" },
             { radius: 72, petals: 16, glyph: "." }
@@ -155,16 +182,18 @@ const ASCII = (() => {
         ctx.textBaseline = "middle";
         ctx.font = "11px monospace";
 
-        for (const pattern of flowerPatterns) {
+        for (const pattern of patterns) {
             for (let i = 0; i < pattern.petals; i++) {
                 const angle =
-                    (Math.PI * 2 * i) / pattern.petals;
+                    Math.PI * 2 * i / pattern.petals;
 
                 const x =
-                    centerX + Math.cos(angle) * pattern.radius;
+                    centerX +
+                    Math.cos(angle) * pattern.radius;
 
                 const y =
-                    centerY + Math.sin(angle) * pattern.radius * 0.45;
+                    centerY +
+                    Math.sin(angle) * pattern.radius * 0.45;
 
                 ctx.fillStyle = i % 3 === 0
                     ? "rgba(232, 212, 169, 0.35)"
@@ -177,6 +206,10 @@ const ASCII = (() => {
         ctx.fillStyle = "rgba(200, 213, 229, 0.35)";
         ctx.fillText("✦", centerX, centerY);
     }
+
+    /* =====================================
+       WEBGL CANVAS
+    ===================================== */
 
     function createWebGLCanvas() {
         const home = document.querySelector("#home-section");
@@ -200,24 +233,41 @@ const ASCII = (() => {
         return webglCanvas;
     }
 
+    /* =====================================
+       TEXT COLOR
+    ===================================== */
+
     function getColor(element) {
-        const style = window.getComputedStyle(element);
-        const color = style.color;
+        if (originalStyles.has(element)) {
+            return originalStyles.get(element).color;
+        }
+
+        const color = window.getComputedStyle(element).color;
 
         const match = color.match(
             /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/
         );
 
-        if (!match) {
-            return [0.72, 0.82, 0.95];
-        }
+        const result = match
+            ? [
+                Number(match[1]) / 255,
+                Number(match[2]) / 255,
+                Number(match[3]) / 255
+            ]
+            : [0.95, 0.97, 1];
 
-        return [
-            Number(match[1]) / 255,
-            Number(match[2]) / 255,
-            Number(match[3]) / 255
-        ];
+        originalStyles.set(element, {
+            color: result,
+            cssColor: color,
+            textShadow: window.getComputedStyle(element).textShadow
+        });
+
+        return result;
     }
+
+    /* =====================================
+       CREATE 3D ASCII PARTICLES
+    ===================================== */
 
     function createTextParticles(element) {
         if (!webglCanvas || !element) return [];
@@ -229,9 +279,12 @@ const ASCII = (() => {
         const elementRect = element.getBoundingClientRect();
         const canvasRect = webglCanvas.getBoundingClientRect();
 
-        if (!elementRect.width || !elementRect.height) return [];
+        if (!elementRect.width || !elementRect.height) {
+            return [];
+        }
 
         const sourceCanvas = document.createElement("canvas");
+
         const sourceContext = sourceCanvas.getContext("2d", {
             willReadFrequently: true
         });
@@ -248,26 +301,38 @@ const ASCII = (() => {
         const fontWeight = style.fontWeight || "600";
         const fontFamily = style.fontFamily || "monospace";
 
-        sourceContext.clearRect(
-            0,
-            0,
-            sourceWidth,
-            sourceHeight
-        );
-
         sourceContext.font =
             `${fontWeight} ${fontSize}px ${fontFamily}`;
 
-        sourceContext.textAlign = "center";
+        sourceContext.textAlign = "left";
         sourceContext.textBaseline = "middle";
         sourceContext.fillStyle = "#ffffff";
 
-        sourceContext.fillText(
-            text,
-            sourceWidth / 2,
-            sourceHeight / 2,
-            sourceWidth
+        // Preserve CSS letter spacing when drawing the text mask.
+        const letterSpacing =
+            parseFloat(style.letterSpacing) || 0;
+
+        const characters = [...text];
+
+        const widths = characters.map(character =>
+            sourceContext.measureText(character).width
         );
+
+        const totalWidth =
+            widths.reduce((sum, width) => sum + width, 0) +
+            letterSpacing * Math.max(0, characters.length - 1);
+
+        let cursorX = (sourceWidth - totalWidth) / 2;
+
+        for (let i = 0; i < characters.length; i++) {
+            sourceContext.fillText(
+                characters[i],
+                cursorX,
+                sourceHeight / 2
+            );
+
+            cursorX += widths[i] + letterSpacing;
+        }
 
         const pixels = sourceContext.getImageData(
             0,
@@ -276,28 +341,30 @@ const ASCII = (() => {
             sourceHeight
         ).data;
 
-        const step = Math.max(3, Math.round(fontSize / 5));
+        const step = Math.max(
+            3,
+            Math.round(fontSize / 8)
+        );
 
         const glyphs = window.WebGL.getGlyphs();
         const color = getColor(element);
 
-        const worldHeight = 2 * 9 * Math.tan(Math.PI / 6);
-        const worldPerPixel = worldHeight / canvasRect.height;
+        const worldHeight =
+            2 * 9 * Math.tan(Math.PI / 6);
+
+        const worldPerPixel =
+            worldHeight / canvasRect.height;
 
         const particles = [];
 
-        const centerX =
-            elementRect.left - canvasRect.left + elementRect.width / 2;
-
-        const centerY =
-            elementRect.top - canvasRect.top + elementRect.height / 2;
-
         for (let y = 0; y < sourceHeight; y += step) {
             for (let x = 0; x < sourceWidth; x += step) {
-                const pixelIndex = (y * sourceWidth + x) * 4;
-                const alpha = pixels[pixelIndex + 3];
+                const pixelIndex =
+                    (y * sourceWidth + x) * 4;
 
-                if (alpha < 100) continue;
+                if (pixels[pixelIndex + 3] < 100) {
+                    continue;
+                }
 
                 const screenX =
                     elementRect.left - canvasRect.left + x;
@@ -306,18 +373,21 @@ const ASCII = (() => {
                     elementRect.top - canvasRect.top + y;
 
                 const worldX =
-                    (screenX - canvasRect.width / 2) * worldPerPixel;
+                    (screenX - canvasRect.width / 2) *
+                    worldPerPixel;
 
                 const worldY =
-                    (canvasRect.height / 2 - screenY) * worldPerPixel;
+                    (canvasRect.height / 2 - screenY) *
+                    worldPerPixel;
 
-                const depth = random(-0.28, 0.28);
+                // Slight depth variation gives the letters dimension.
+                const depth = random(-0.35, 0.35);
 
                 const glyphIndex = Math.floor(
                     random(0, glyphs.length)
                 );
 
-                const brightness = random(0.82, 1.12);
+                const brightness = random(0.85, 1.12);
 
                 particles.push(
                     worldX,
@@ -328,7 +398,8 @@ const ASCII = (() => {
                     Math.min(1, color[1] * brightness),
                     Math.min(1, color[2] * brightness),
 
-                    Math.max(2.5, step * 0.85),
+                    Math.max(1.8, step * 0.25),
+
                     glyphIndex
                 );
             }
@@ -337,17 +408,14 @@ const ASCII = (() => {
         return particles;
     }
 
+    /* =====================================
+       RENDER ASCII TEXT
+    ===================================== */
+
     function renderAsciiText(element) {
         if (!initialized || !element || !window.WebGL) return;
 
-        const selector = element.id || (
-            element.dataset.asciiId ||
-            "ascii-element-" + Math.random().toString(36).slice(2)
-        );
-
-        element.dataset.asciiId = selector;
-
-        const particleName = "text-" + selector;
+        const particleName = "text-" + element.id;
 
         const particles = createTextParticles(element);
 
@@ -356,7 +424,9 @@ const ASCII = (() => {
             particles
         );
 
-        particleNames.set(element, particleName);
+        if (!originalStyles.has(element)) {
+            getColor(element);
+        }
 
         element.style.color = "transparent";
         element.style.textShadow = "none";
@@ -374,6 +444,10 @@ const ASCII = (() => {
         }
     }
 
+    /* =====================================
+       OBSERVERS
+    ===================================== */
+
     function scheduleRefresh() {
         if (refreshFrame !== null) {
             cancelAnimationFrame(refreshFrame);
@@ -381,6 +455,7 @@ const ASCII = (() => {
 
         refreshFrame = requestAnimationFrame(() => {
             refreshFrame = null;
+
             renderHomeText();
             drawDecoration();
         });
@@ -391,9 +466,7 @@ const ASCII = (() => {
 
         if (!countdown) return;
 
-        observer = new MutationObserver(() => {
-            scheduleRefresh();
-        });
+        observer = new MutationObserver(scheduleRefresh);
 
         observer.observe(countdown, {
             childList: true,
@@ -405,9 +478,7 @@ const ASCII = (() => {
     function observeLayout() {
         if (!window.ResizeObserver) return;
 
-        resizeObserver = new ResizeObserver(() => {
-            scheduleRefresh();
-        });
+        resizeObserver = new ResizeObserver(scheduleRefresh);
 
         const home = document.querySelector("#home-section");
         const name = document.querySelector("#jaidaa-name");
@@ -418,24 +489,31 @@ const ASCII = (() => {
         if (countdown) resizeObserver.observe(countdown);
     }
 
+    /* =====================================
+       INITIALIZE
+    ===================================== */
+
     function initialize() {
         if (initialized) return;
 
-        backgroundCanvas = document.querySelector("#ascii-background");
+        backgroundCanvas =
+            document.querySelector("#ascii-background");
 
         if (backgroundCanvas) {
-            backgroundContext = backgroundCanvas.getContext("2d");
+            backgroundContext =
+                backgroundCanvas.getContext("2d");
 
             resizeBackground();
             drawBackground();
         }
 
-        decorationCanvas = document.querySelector(
-            "#name-decoration-canvas"
-        );
+        decorationCanvas =
+            document.querySelector("#name-decoration-canvas");
 
         if (decorationCanvas) {
-            decorationContext = decorationCanvas.getContext("2d");
+            decorationContext =
+                decorationCanvas.getContext("2d");
+
             drawDecoration();
         }
 
@@ -455,6 +533,7 @@ const ASCII = (() => {
             observeLayout();
 
             window.addEventListener("resize", scheduleRefresh);
+
         } catch (error) {
             console.error("ASCII initialization failed:", error);
 
@@ -467,14 +546,13 @@ const ASCII = (() => {
                 window.WebGL.destroy();
             }
 
-            document.querySelectorAll(targets.join(",")).forEach(
-                element => {
-                    element.style.color = "";
-                    element.style.textShadow = "";
-                }
-            );
+            initialized = false;
         }
     }
+
+    /* =====================================
+       STOP / CLEANUP
+    ===================================== */
 
     function stop() {
         if (backgroundAnimation !== null) {
@@ -508,7 +586,21 @@ const ASCII = (() => {
             webglCanvas = null;
         }
 
-        particleNames.clear();
+        for (const selector of targets) {
+            const element = document.querySelector(selector);
+            const original = element && originalStyles.get(element);
+
+            if (element && original) {
+                element.style.color = original.cssColor;
+                element.style.textShadow = original.textShadow;
+            }
+        }
+
+        backgroundCanvas = null;
+        backgroundContext = null;
+        decorationCanvas = null;
+        decorationContext = null;
+
         initialized = false;
     }
 
@@ -524,3 +616,4 @@ window.initializeAscii = ASCII.initialize;
 window.stopAscii = ASCII.stop;
 window.renderAsciiText = ASCII.renderAsciiText;
 window.renderHomeAscii = ASCII.renderHomeText;
+            
