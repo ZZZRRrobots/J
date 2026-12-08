@@ -1,60 +1,81 @@
 
-
-/* =================================
-   JAIDAA BIRTHDAY 2027
-   RESPONSIVE DESIGN
-================================= */
+/* ========================================
+   JAIDAA — RESPONSIVE DESIGN
+======================================== */
 
 /* Tablets */
 
-@media (max-width: 768px) {
-    #countdown-scene {
-        gap: 22px;
-        padding: 18px;
+@media (max-width: 900px) {
+    .flower-container {
+        width: min(520px, 95vw);
+        height: min(520px, 95vw);
     }
 
-    #ascii-background {
-        font-size: 10px;
+    #jaidaa-name {
+        letter-spacing: 10px;
     }
 
-    #intro-text {
-        letter-spacing: 2px;
+    .countdown {
+        gap: 15px;
+    }
+
+    .time-unit {
+        min-width: 45px;
+    }
+
+    .memories-heading h2 {
+        letter-spacing: 3px;
     }
 }
 
 /* Mobile phones */
 
-@media (max-width: 480px) {
-    #countdown-scene {
-        gap: 20px;
-        padding: 12px;
+@media (max-width: 600px) {
+    #home-section {
+        padding: 35px 15px;
     }
 
-    #ascii-flower {
-        font-size: 10px;
+    .flower-container {
+        width: 115vw;
+        height: 115vw;
+        max-width: 520px;
+        max-height: 520px;
+        transform: translate(-50%, -60%);
+        opacity: 0.7;
     }
 
-    #ascii-name {
-        font-size: 7px;
+    .intro-text {
+        max-width: 280px;
+        margin: 0 auto 25px;
+        font-size: 9px;
+        letter-spacing: 3px;
+        line-height: 2.2;
     }
 
-    #intro-text {
-        max-width: 300px;
-        font-size: 10px;
-        letter-spacing: 1.5px;
+    #jaidaa-name {
+        font-size: clamp(42px, 12vw, 70px);
+        letter-spacing: 7px;
+        margin-left: 7px;
     }
 
-    #countdown-container {
-        gap: 5px;
+    .birthday-subtitle {
+        font-size: 9px;
+        letter-spacing: 3px;
+        line-height: 2;
+    }
+
+    .countdown {
+        gap: 7px;
+        margin-top: 50px;
     }
 
     .time-unit {
         min-width: 48px;
-        gap: 6px;
+        gap: 9px;
     }
 
     .time-unit span {
-        font-size: 25px;
+        font-size: clamp(23px, 7vw, 35px);
     }
 
     .time-unit small {
@@ -62,42 +83,160 @@
         letter-spacing: 1px;
     }
 
-    .separator {
-        font-size: 20px;
+    .time-separator {
+        font-size: 18px;
+        transform: translateY(-8px);
     }
 
-    #waiting-message {
-        max-width: 280px;
-        line-height: 1.6;
-    }
-
-    #unlock-button {
-        padding: 13px 20px;
+    .countdown-message {
         font-size: 10px;
         letter-spacing: 2px;
     }
-}
 
-/* Short screens */
-
-@media (max-height: 650px) {
-    #countdown-scene {
-        gap: 12px;
+    .unlock-button,
+    .read-letter-button {
+        max-width: 90%;
+        padding: 15px 18px;
+        font-size: 9px;
+        letter-spacing: 2px;
     }
 
-    #ascii-flower {
+    /* Birthday reveal */
+
+    #birthday-title {
+        font-size: clamp(28px, 9vw, 55px);
+        letter-spacing: 3px;
+    }
+
+    /* Photos */
+
+    .photo-container {
+        width: 94vw;
+        min-height: 280px;
+    }
+
+    #photo-display img {
+        max-width: 100%;
+        max-height: 55vh;
+    }
+
+    /* Memories */
+
+    #memories-section {
+        padding: 45px 15px;
+    }
+
+    .memories-heading {
+        margin-bottom: 20px;
+    }
+
+    .memories-heading p {
+        font-size: 8px;
+        letter-spacing: 2px;
+        line-height: 2;
+    }
+
+    .memories-heading h2 {
+        font-size: 20px;
+        letter-spacing: 2px;
+    }
+
+    .memory-message {
+        padding: 22px;
+    }
+
+    .memory-message p {
+        font-size: 12px;
+    }
+
+    /* Letter */
+
+    #letter-section {
+        padding: 45px 24px;
+    }
+
+    .letter-container {
+        font-size: 12px;
+        line-height: 2.1;
+    }
+
+    .letter-intro {
         font-size: 9px;
+        letter-spacing: 2px;
+    }
+
+    /* Final screen */
+
+    .final-message h1 {
+        font-size: 48px;
+        letter-spacing: 7px;
+    }
+
+    .final-message p {
+        font-size: 9px;
+        letter-spacing: 3px;
+    }
+
+    .final-message span {
+        font-size: 10px;
+        letter-spacing: 3px;
+    }
+}
+
+/* Very small phones */
+
+@media (max-width: 360px) {
+    .countdown {
+        gap: 4px;
+    }
+
+    .time-unit {
+        min-width: 42px;
+    }
+
+    .time-unit span {
+        font-size: 22px;
+    }
+
+    .time-unit small {
+        font-size: 6px;
+    }
+
+    #jaidaa-name {
+        font-size: 39px;
+        letter-spacing: 5px;
+    }
+
+    .final-message h1 {
+        font-size: 39px;
     }
 }
 
 /* Landscape phones */
 
-@media (max-height: 450px) and (orientation: landscape) {
-    #countdown-scene {
-        gap: 8px;
+@media (max-height: 500px) and (orientation: landscape) {
+    #home-section {
+        padding: 20px;
     }
 
-    #ascii-flower {
-        display: none;
+    .flower-container {
+        width: 350px;
+        height: 350px;
+    }
+
+    .intro-text {
+        margin-bottom: 10px;
+    }
+
+    .countdown {
+        margin-top: 20px;
+    }
+
+    .time-unit {
+        gap: 5px;
+    }
+
+    #letter-section {
+        padding: 30px 20px;
     }
 }
