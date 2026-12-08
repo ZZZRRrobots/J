@@ -1,100 +1,95 @@
 
+const Countdown = (() => {
+    const TARGET_DATE = new Date("2027-06-03T00:00:00+03:00").getTime();
 
-/* =================================
-   JAIDAA BIRTHDAY 2027
-   COUNTDOWN SYSTEM
-================================= */
+    let interval = null;
+    let completed = false;
 
-// June 3, 2027 — midnight in Egypt (UTC+3)
-const birthdayDate = Date.now() + 15000;
+    function getElements() {
+        return {
+            days: document.getElementById("days"),
+            hours: document.getElementById("hours"),
+            minutes: document.getElementById("minutes"),
+            seconds: document.getElementById("seconds")
+        };
+    }
 
-let countdownInterval = null;
+    function updateDisplay() {
+        const remaining = TARGET_DATE - Date.now();
 
-function updateCountdown() {
-    const now = Date.now();
-    const distance = birthdayDate - now;
-
-    const days = document.getElementById("days");
-    const hours = document.getElementById("hours");
-    const minutes = document.getElementById("minutes");
-    const seconds = document.getElementById("seconds");
-
-    const button = document.getElementById("unlock-button");
-    const intro = document.getElementById("intro-text");
-    const waiting = document.getElementById("waiting-message");
-    const countdown = document.getElementById("countdown-container");
-
-    // Birthday has arrived!
-    if (distance <= 0) {
-        clearInterval(countdownInterval);
-        countdownInterval = null;
-
-        if (days) days.textContent = "000";
-        if (hours) hours.textContent = "00";
-        if (minutes) minutes.textContent = "00";
-        if (seconds) seconds.textContent = "00";
-
-        if (intro) {
-            intro.textContent = "TODAY IS YOUR DAY";
+        if (remaining <= 0) {
+            complete();
+            return;
         }
 
-        if (waiting) {
-            waiting.textContent = "Your universe is ready...";
+        const days = Math.floor(remaining / 86400000);
+        const hours = Math.floor((remaining % 86400000) / 3600000);
+        const minutes = Math.floor((remaining % 3600000) / 60000);
+        const seconds = Math.floor((remaining % 60000) / 1000);
+
+        const elements = getElements();
+
+        if (elements.days) {
+            elements.days.textContent = String(days).padStart(3, "0");
         }
+
+        if (elements.hours) {
+            elements.hours.textContent = String(hours).padStart(2, "0");
+        }
+
+        if (elements.minutes) {
+            elements.minutes.textContent = String(minutes).padStart(2, "0");
+        }
+
+        if (elements.seconds) {
+            elements.seconds.textContent = String(seconds).padStart(2, "0");
+        }
+    }
+
+    function complete() {
+        if (completed) return;
+
+        completed = true;
+        clearInterval(interval);
+
+        const countdown = document.getElementById("countdown");
+        const message = document.getElementById("countdown-message");
 
         if (countdown) {
-            countdown.style.display = "none";
+            countdown.classList.add("countdown-complete");
         }
 
-        if (button) {
-            button.hidden = false;
+        if (message) {
+            message.textContent = "THE WAIT IS OVER.";
         }
 
-        return;
+        // Notify the main website that the birthday has arrived.
+        window.dispatchEvent(
+            new CustomEvent("birthday:started")
+        );
     }
 
-    // Calculate remaining time
-    const remainingDays = Math.floor(
-        distance / (1000 * 60 * 60 * 24)
-    );
+    function initialize() {
+        if (interval) clearInterval(interval);
 
-    const remainingHours = Math.floor(
-        (distance / (1000 * 60 * 60)) % 24
-    );
+        completed = false;
+        updateDisplay();
 
-    const remainingMinutes = Math.floor(
-        (distance / (1000 * 60)) % 60
-    );
-
-    const remainingSeconds = Math.floor(
-        (distance / 1000) % 60
-    );
-
-    // Update the screen
-    if (days) {
-        days.textContent = String(remainingDays).padStart(3, "0");
+        if (!completed) {
+            interval = setInterval(updateDisplay, 1000);
+        }
     }
 
-    if (hours) {
-        hours.textContent = String(remainingHours).padStart(2, "0");
+    function destroy() {
+        clearInterval(interval);
+        interval = null;
     }
 
-    if (minutes) {
-        minutes.textContent = String(remainingMinutes).padStart(2, "0");
-    }
+    return {
+        initialize,
+        destroy
+    };
+})();
 
-    if (seconds) {
-        seconds.textContent = String(remainingSeconds).padStart(2, "0");
-    }
-}
-
-// Start countdown
-function initializeCountdown() {
-    if (countdownInterval) {
-        clearInterval(countdownInterval);
-    }
-
-    updateCountdown();
-
-    countdownInterval = setInterval(updateCountdown, 1000);
-}
+window.initializeCountdown = Countdown.initialize;
+window.destroyCountdown = Countdown.destroy;
