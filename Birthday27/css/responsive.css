@@ -7,7 +7,6 @@
 /* Tablets */
 
 @media (max-width: 900px) {
-
     #home-section {
         padding-left: 16px;
         padding-right: 16px;
@@ -42,7 +41,6 @@
 /* Mobile phones */
 
 @media (max-width: 600px) {
-
     #home-section {
         min-height: 100svh;
         height: 100svh;
@@ -50,7 +48,6 @@
             max(18px, env(safe-area-inset-top))
             12px
             max(20px, env(safe-area-inset-bottom));
-
         grid-template-rows: auto minmax(0, 1fr) auto;
     }
 
@@ -243,7 +240,6 @@
 /* Very small phones */
 
 @media (max-width: 360px) {
-
     .intro-text {
         font-size: 7px;
         letter-spacing: 2px;
@@ -280,10 +276,9 @@
     }
 }
 
-/* Short screens */
+/* Short portrait screens */
 
 @media (max-height: 700px) and (orientation: portrait) {
-
     #home-section {
         padding-top: 12px;
         padding-bottom: 14px;
@@ -314,7 +309,6 @@
 /* Landscape phones */
 
 @media (max-height: 500px) and (orientation: landscape) {
-
     #home-section {
         min-height: 600px;
         height: auto;
