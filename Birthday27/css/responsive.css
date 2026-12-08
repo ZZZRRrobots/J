@@ -1,11 +1,12 @@
 
 /* ========================================
-   JAIDAA — RESPONSIVE DESIGN
+   JAIDAA — RESPONSIVE DESIGN 2027
 ======================================== */
 
 /* Tablets */
 
 @media (max-width: 900px) {
+
     .flower-container {
         width: min(520px, 95vw);
         height: min(520px, 95vw);
@@ -26,13 +27,18 @@
     .memories-heading h2 {
         letter-spacing: 3px;
     }
+
+    .photo-container {
+        width: 92vw;
+    }
 }
 
 /* Mobile phones */
 
 @media (max-width: 600px) {
+
     #home-section {
-        padding: 35px 15px;
+        padding: 35px 12px;
     }
 
     .flower-container {
@@ -42,6 +48,15 @@
         max-height: 520px;
         transform: translate(-50%, -60%);
         opacity: 0.7;
+    }
+
+    #flower-canvas {
+        width: 100%;
+        height: 100%;
+    }
+
+    .home-content {
+        max-width: 100%;
     }
 
     .intro-text {
@@ -64,18 +79,22 @@
         line-height: 2;
     }
 
+    /* Countdown */
+
     .countdown {
-        gap: 7px;
-        margin-top: 50px;
+        width: 100%;
+        gap: clamp(3px, 1.8vw, 9px);
+        margin-top: 45px;
     }
 
     .time-unit {
-        min-width: 48px;
+        flex: 1;
+        min-width: 0;
         gap: 9px;
     }
 
     .time-unit span {
-        font-size: clamp(23px, 7vw, 35px);
+        font-size: clamp(20px, 7vw, 35px);
     }
 
     .time-unit small {
@@ -84,6 +103,7 @@
     }
 
     .time-separator {
+        flex: 0 0 auto;
         font-size: 18px;
         transform: translateY(-8px);
     }
@@ -104,8 +124,14 @@
     /* Birthday reveal */
 
     #birthday-title {
+        max-width: 100%;
         font-size: clamp(28px, 9vw, 55px);
         letter-spacing: 3px;
+    }
+
+    #butterfly-canvas {
+        width: 100%;
+        height: 100%;
     }
 
     /* Photos */
@@ -167,6 +193,11 @@
 
     /* Final screen */
 
+    .final-message {
+        width: 100%;
+        padding: 15px;
+    }
+
     .final-message h1 {
         font-size: 48px;
         letter-spacing: 7px;
@@ -186,20 +217,21 @@
 /* Very small phones */
 
 @media (max-width: 360px) {
-    .countdown {
-        gap: 4px;
-    }
 
-    .time-unit {
-        min-width: 42px;
+    .countdown {
+        gap: 3px;
     }
 
     .time-unit span {
-        font-size: 22px;
+        font-size: 20px;
     }
 
     .time-unit small {
         font-size: 6px;
+    }
+
+    .time-separator {
+        font-size: 15px;
     }
 
     #jaidaa-name {
@@ -215,7 +247,9 @@
 /* Landscape phones */
 
 @media (max-height: 500px) and (orientation: landscape) {
+
     #home-section {
+        min-height: 600px;
         padding: 20px;
     }
 
