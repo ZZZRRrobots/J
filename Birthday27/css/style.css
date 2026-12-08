@@ -1,7 +1,7 @@
 
 /* ========================================
    JAIDAA — BIRTHDAY UNIVERSE 2027
-   Dark universe / silver / icy blue
+   Homepage composition
 ======================================== */
 
 :root {
@@ -35,12 +35,13 @@ html {
 
 body {
     min-height: 100vh;
+    min-height: 100svh;
     overflow-x: hidden;
     background:
         radial-gradient(
-            ellipse at 50% 45%,
+            ellipse at 50% 48%,
             #101a29 0%,
-            #080c14 45%,
+            #080c14 48%,
             #030407 100%
         );
     color: var(--white);
@@ -66,7 +67,7 @@ button:focus-visible {
     height: 100%;
     z-index: 0;
     pointer-events: none;
-    opacity: 0.55;
+    opacity: 0.45;
 }
 
 /* Main layout */
@@ -74,6 +75,7 @@ button:focus-visible {
 #universe {
     position: relative;
     min-height: 100vh;
+    min-height: 100svh;
     width: 100%;
     z-index: 1;
 }
@@ -83,6 +85,7 @@ button:focus-visible {
     display: none;
     width: 100%;
     min-height: 100vh;
+    min-height: 100svh;
     overflow: hidden;
 }
 
@@ -91,27 +94,103 @@ button:focus-visible {
 }
 
 /* ========================================
-   HOME / COUNTDOWN
+   HOME — THREE ZONE LAYOUT
 ======================================== */
 
 #home-section {
+    display: none;
+    min-height: 100vh;
+    min-height: 100svh;
+    height: 100vh;
+    height: 100svh;
+
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+
     align-items: center;
-    justify-content: center;
-    flex-direction: column;
+    justify-items: center;
+
+    padding:
+        clamp(20px, 4vh, 42px)
+        18px
+        clamp(22px, 4vh, 42px);
+
     text-align: center;
-    padding: 50px 20px;
     isolation: isolate;
 }
 
-.flower-container {
+#home-section:not(.active) {
+    display: none;
+}
+
+/* TOP — NAME */
+
+.name-header {
+    grid-row: 1;
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    text-align: center;
+}
+
+.intro-text {
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 4px;
+    line-height: 2;
+    margin-bottom: 16px;
+    text-shadow: 0 0 12px rgba(145, 201, 255, 0.2);
+}
+
+.name-art-container {
+    position: relative;
+    width: min(100%, 650px);
+    min-height: 75px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#name-decoration-canvas {
     position: absolute;
-    width: min(600px, 100vw);
-    height: min(600px, 100vw);
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -55%);
-    z-index: -1;
-    opacity: 0.85;
+    inset: -20px 0;
+    width: 100%;
+    height: calc(100% + 40px);
+    pointer-events: none;
+    z-index: 0;
+}
+
+#jaidaa-name {
+    position: relative;
+    z-index: 1;
+    color: var(--white);
+    font-size: clamp(42px, 8vw, 82px);
+    font-weight: 400;
+    letter-spacing: clamp(8px, 2vw, 17px);
+    margin-left: clamp(8px, 2vw, 17px);
+    text-shadow:
+        0 0 10px rgba(255, 255, 255, 0.35),
+        0 0 30px rgba(145, 201, 255, 0.4);
+}
+
+/* MIDDLE — FLOWER */
+
+.flower-container {
+    grid-row: 2;
+    position: relative;
+    justify-self: center;
+    align-self: center;
+
+    width: min( min(62vh, 620px), 92vw);
+    height: min( min(62vh, 620px), 92vw);
+
+    max-width: 100%;
+    max-height: 100%;
+
+    z-index: 1;
+    opacity: 0.96;
     pointer-events: none;
 }
 
@@ -122,38 +201,21 @@ button:focus-visible {
     background: transparent;
 }
 
-.home-content {
+/* BOTTOM — COUNTDOWN */
+
+.home-footer {
+    grid-row: 3;
     position: relative;
-    z-index: 2;
+    z-index: 3;
     width: 100%;
-    max-width: 900px;
-}
-
-.intro-text {
-    color: var(--muted);
-    font-size: 11px;
-    letter-spacing: 5px;
-    line-height: 2;
-    margin-bottom: 30px;
-    text-shadow: 0 0 12px rgba(145, 201, 255, 0.2);
-}
-
-#jaidaa-name {
-    font-size: clamp(48px, 11vw, 110px);
-    font-weight: 400;
-    letter-spacing: 15px;
-    color: var(--white);
-    text-shadow:
-        0 0 10px rgba(255, 255, 255, 0.3),
-        0 0 35px rgba(145, 201, 255, 0.35);
-    margin-left: 15px;
+    text-align: center;
 }
 
 .birthday-subtitle {
-    margin-top: 20px;
+    margin-bottom: 20px;
     color: var(--silver);
-    font-size: 11px;
-    letter-spacing: 6px;
+    font-size: 10px;
+    letter-spacing: 5px;
     text-shadow: var(--glow-silver);
 }
 
@@ -163,21 +225,22 @@ button:focus-visible {
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: clamp(10px, 3vw, 30px);
-    margin-top: 65px;
+    gap: clamp(9px, 2.5vw, 25px);
+    width: 100%;
+    margin: 0 auto;
 }
 
 .time-unit {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 12px;
-    min-width: 55px;
+    gap: 8px;
+    min-width: 50px;
 }
 
 .time-unit span {
     color: var(--white);
-    font-size: clamp(28px, 6vw, 55px);
+    font-size: clamp(25px, 5vw, 46px);
     font-weight: 400;
     font-variant-numeric: tabular-nums;
     text-shadow: var(--glow-blue);
@@ -185,21 +248,21 @@ button:focus-visible {
 
 .time-unit small {
     color: var(--muted);
-    font-size: 9px;
-    letter-spacing: 3px;
+    font-size: 8px;
+    letter-spacing: 2px;
 }
 
 .time-separator {
     color: var(--blue);
-    font-size: 25px;
+    font-size: 22px;
     opacity: 0.7;
-    transform: translateY(-10px);
+    transform: translateY(-8px);
 }
 
 .countdown-message {
-    margin-top: 35px;
+    margin-top: 20px;
     color: var(--gold);
-    font-size: 12px;
+    font-size: 11px;
     letter-spacing: 4px;
     opacity: 0;
     transition: opacity 1s ease;
@@ -209,18 +272,18 @@ button:focus-visible {
     opacity: 1;
 }
 
-/* Buttons */
+/* Unlock button */
 
 .unlock-button,
 .read-letter-button {
     display: block;
-    margin: 35px auto 0;
-    padding: 16px 28px;
+    margin: 22px auto 0;
+    padding: 14px 26px;
     border: 1px solid rgba(145, 201, 255, 0.5);
     border-radius: 2px;
-    background: rgba(8, 15, 26, 0.75);
+    background: rgba(8, 15, 26, 0.8);
     color: var(--white);
-    font-size: 11px;
+    font-size: 10px;
     letter-spacing: 3px;
     cursor: pointer;
     opacity: 0;
@@ -527,9 +590,7 @@ button:focus-visible {
     pointer-events: none;
 }
 
-/* ========================================
-   UTILITIES
-======================================== */
+/* Utilities */
 
 .hidden {
     display: none !important;
