@@ -1,23 +1,22 @@
 
 /* ========================================
    JAIDAA — BIRTHDAY UNIVERSE 2027
-   Main visual foundation
+   Dark universe / silver / icy blue
 ======================================== */
 
 :root {
-    --background: #050509;
-    --background-soft: #0b0b14;
-    --white: #f4f0ff;
-    --muted: #a7a0ba;
-    --purple: #a78bfa;
-    --pink: #e9a7d4;
-    --blue: #8bbcff;
-    --gold: #f2d6a0;
+    --background: #030407;
+    --background-soft: #080c13;
+    --white: #f2f6ff;
+    --muted: #9ba9bd;
+    --silver: #c8d5e5;
+    --blue: #91c9ff;
+    --gold: #e8d4a9;
 
     --font-main: "Courier New", monospace;
 
-    --glow-purple: 0 0 18px rgba(167, 139, 250, 0.5);
-    --glow-pink: 0 0 18px rgba(233, 167, 212, 0.4);
+    --glow-blue: 0 0 20px rgba(110, 180, 255, 0.35);
+    --glow-silver: 0 0 18px rgba(210, 225, 245, 0.25);
 }
 
 /* Reset */
@@ -40,9 +39,9 @@ body {
     background:
         radial-gradient(
             ellipse at 50% 45%,
-            #171126 0%,
-            #090811 45%,
-            #050509 100%
+            #101a29 0%,
+            #080c14 45%,
+            #030407 100%
         );
     color: var(--white);
     font-family: var(--font-main);
@@ -54,11 +53,11 @@ button {
 }
 
 button:focus-visible {
-    outline: 2px solid var(--purple);
+    outline: 2px solid var(--blue);
     outline-offset: 5px;
 }
 
-/* Background canvas */
+/* Background universe */
 
 #ascii-background {
     position: fixed;
@@ -120,6 +119,7 @@ button:focus-visible {
     display: block;
     width: 100%;
     height: 100%;
+    background: transparent;
 }
 
 .home-content {
@@ -135,7 +135,7 @@ button:focus-visible {
     letter-spacing: 5px;
     line-height: 2;
     margin-bottom: 30px;
-    text-shadow: 0 0 12px rgba(167, 139, 250, 0.3);
+    text-shadow: 0 0 12px rgba(145, 201, 255, 0.2);
 }
 
 #jaidaa-name {
@@ -144,17 +144,17 @@ button:focus-visible {
     letter-spacing: 15px;
     color: var(--white);
     text-shadow:
-        0 0 10px rgba(255,255,255,0.3),
-        0 0 35px rgba(167,139,250,0.6);
+        0 0 10px rgba(255, 255, 255, 0.3),
+        0 0 35px rgba(145, 201, 255, 0.35);
     margin-left: 15px;
 }
 
 .birthday-subtitle {
     margin-top: 20px;
-    color: var(--pink);
+    color: var(--silver);
     font-size: 11px;
     letter-spacing: 6px;
-    text-shadow: var(--glow-pink);
+    text-shadow: var(--glow-silver);
 }
 
 /* Countdown */
@@ -180,7 +180,7 @@ button:focus-visible {
     font-size: clamp(28px, 6vw, 55px);
     font-weight: 400;
     font-variant-numeric: tabular-nums;
-    text-shadow: var(--glow-purple);
+    text-shadow: var(--glow-blue);
 }
 
 .time-unit small {
@@ -190,7 +190,7 @@ button:focus-visible {
 }
 
 .time-separator {
-    color: var(--purple);
+    color: var(--blue);
     font-size: 25px;
     opacity: 0.7;
     transform: translateY(-10px);
@@ -209,16 +209,16 @@ button:focus-visible {
     opacity: 1;
 }
 
-/* Unlock button */
+/* Buttons */
 
 .unlock-button,
 .read-letter-button {
     display: block;
     margin: 35px auto 0;
     padding: 16px 28px;
-    border: 1px solid rgba(233, 167, 212, 0.6);
+    border: 1px solid rgba(145, 201, 255, 0.5);
     border-radius: 2px;
-    background: rgba(20, 15, 32, 0.7);
+    background: rgba(8, 15, 26, 0.75);
     color: var(--white);
     font-size: 11px;
     letter-spacing: 3px;
@@ -242,8 +242,8 @@ button:focus-visible {
 
 .unlock-button:hover,
 .read-letter-button:hover {
-    background: rgba(167, 139, 250, 0.16);
-    box-shadow: var(--glow-pink);
+    background: rgba(80, 145, 210, 0.12);
+    box-shadow: var(--glow-blue);
 }
 
 .unlock-button:disabled {
@@ -278,8 +278,8 @@ button:focus-visible {
     font-weight: 400;
     letter-spacing: 8px;
     text-shadow:
-        0 0 15px var(--purple),
-        0 0 40px rgba(233, 167, 212, 0.5);
+        0 0 15px var(--blue),
+        0 0 40px rgba(145, 201, 255, 0.25);
 }
 
 .birthday-character {
@@ -330,8 +330,8 @@ button:focus-visible {
     max-height: 65vh;
     margin: auto;
     object-fit: contain;
-    border: 1px solid rgba(233, 167, 212, 0.3);
-    box-shadow: 0 0 40px rgba(167, 139, 250, 0.15);
+    border: 1px solid rgba(145, 201, 255, 0.25);
+    box-shadow: 0 0 40px rgba(110, 180, 255, 0.12);
 }
 
 #photo-ascii-canvas {
@@ -373,7 +373,7 @@ button:focus-visible {
     font-size: clamp(20px, 4vw, 35px);
     font-weight: 400;
     letter-spacing: 5px;
-    text-shadow: var(--glow-purple);
+    text-shadow: var(--glow-blue);
 }
 
 #memory-canvas {
@@ -390,9 +390,9 @@ button:focus-visible {
     width: min(420px, 90%);
     padding: 30px;
     margin-top: 25px;
-    border: 1px solid rgba(167, 139, 250, 0.4);
-    background: rgba(9, 8, 17, 0.92);
-    box-shadow: var(--glow-purple);
+    border: 1px solid rgba(145, 201, 255, 0.35);
+    background: rgba(5, 9, 16, 0.94);
+    box-shadow: var(--glow-blue);
     backdrop-filter: blur(12px);
 }
 
@@ -401,7 +401,7 @@ button:focus-visible {
 }
 
 .memory-message h3 {
-    color: var(--pink);
+    color: var(--blue);
     font-size: 17px;
     font-weight: 400;
     letter-spacing: 2px;
@@ -418,7 +418,7 @@ button:focus-visible {
     margin-top: 22px;
     padding: 9px 20px;
     color: var(--muted);
-    border: 1px solid rgba(167, 139, 250, 0.3);
+    border: 1px solid rgba(145, 201, 255, 0.3);
     background: transparent;
     cursor: pointer;
     letter-spacing: 2px;
@@ -440,7 +440,7 @@ button:focus-visible {
     background:
         radial-gradient(
             ellipse at center,
-            rgba(30, 22, 45, 0.6),
+            rgba(18, 30, 46, 0.55),
             transparent 75%
         );
 }
@@ -454,7 +454,7 @@ button:focus-visible {
 }
 
 .letter-intro {
-    color: var(--purple);
+    color: var(--silver);
     font-size: 10px;
     letter-spacing: 3px;
     line-height: 2;
@@ -473,7 +473,7 @@ button:focus-visible {
 
 #letter-ending {
     margin-top: 35px;
-    color: var(--pink);
+    color: var(--gold);
     opacity: 0;
     transition: opacity 1.5s ease;
 }
@@ -502,7 +502,7 @@ button:focus-visible {
     font-size: clamp(45px, 10vw, 100px);
     font-weight: 400;
     letter-spacing: 14px;
-    text-shadow: var(--glow-purple);
+    text-shadow: var(--glow-blue);
     margin-bottom: 30px;
 }
 
@@ -536,6 +536,6 @@ button:focus-visible {
 }
 
 ::selection {
-    background: rgba(167, 139, 250, 0.35);
+    background: rgba(145, 201, 255, 0.3);
     color: white;
 }
