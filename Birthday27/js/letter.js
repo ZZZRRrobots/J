@@ -1,24 +1,26 @@
 
-
 const Letter = (() => {
-    let timeoutIds = [];
-    let isShowing = false;
+    const $ = (id) => document.getElementById(id);
 
-    const LETTER = [
+    let timeoutIds = [];
+    let showing = false;
+
+    const paragraphs = [
         "Happy 16th Birthday, Jaidaa!",
-        "",
+
         "I don't think a birthday message could ever fully express how much someone can mean to another person. I'm genuinely grateful that our paths crossed and that I got to know you.",
-        "",
+
         "Some people make life a little brighter just by being themselves, and I'm glad I got to know you.",
-        "",
+
         "I hope this new chapter brings you happiness, beautiful memories, new adventures, and everything you've been wishing for.",
-        "",
+
         "Never forget how special you are, and never stop being yourself.",
-        "",
-        "You deserve a year as wonderful as the person you are.",
-        "",
-        "Here's to 16, and to all the beautiful things still waiting for you. ❤️"
+
+        "You deserve a year as wonderful as the person you are."
     ];
+
+    const ending =
+        "Here's to 16, and to all the beautiful things still waiting for you. ❤️";
 
     function wait(ms) {
         return new Promise(resolve => {
@@ -27,78 +29,76 @@ const Letter = (() => {
         });
     }
 
-    function createParagraph(text) {
-        const paragraph = document.createElement("p");
-        paragraph.className = "letter-line";
-        paragraph.textContent = text;
-        return paragraph;
-    }
-
     async function show() {
-        if (isShowing) return;
+        if (showing) return;
 
-        const container = document.getElementById("letter-content");
+        showing = true;
 
-        if (!container) {
-            console.warn("Letter container not found.");
+        const content = $("letter-content");
+        const endingElement = $("letter-ending");
+
+        if (!content || !endingElement) {
+            showing = false;
             return;
         }
 
-        isShowing = true;
-        timeoutIds = [];
-        container.replaceChildren();
+        content.innerHTML = "";
+        endingElement.textContent = "";
+        endingElement.classList.remove("visible");
 
+        // Opening line.
         const opening = document.createElement("p");
-        opening.className = "letter-opening";
+
         opening.textContent =
             "After all the stars, butterflies, and little pieces of this universe, there's something I wanted to tell you.";
 
-        container.appendChild(opening);
+        content.appendChild(opening);
+
+        await wait(1200);
+        opening.classList.add("visible");
 
         await wait(1800);
 
-        for (const line of LETTER) {
-            if (line === "") {
-                const spacer = document.createElement("div");
-                spacer.className = "letter-space";
-                container.appendChild(spacer);
-                continue;
-            }
+        // Reveal each paragraph.
+        for (const text of paragraphs) {
+            const paragraph = document.createElement("p");
 
-            const paragraph = createParagraph(line);
-            container.appendChild(paragraph);
+            paragraph.textContent = text;
+            content.appendChild(paragraph);
 
-            await wait(1100);
-
+            await wait(500);
             paragraph.classList.add("visible");
 
-            await wait(550);
+            await wait(1700);
         }
 
-        const ending = document.getElementById("letter-ending");
+        // Reveal the ending.
+        await wait(1000);
 
-        if (ending) {
-            ending.classList.add("visible");
-        }
+        endingElement.textContent = ending;
+        endingElement.classList.add("visible");
 
-        isShowing = false;
+        // Give the reader time before the final scene.
+        await wait(12000);
+
+        window.showFinalScene?.();
+
+        showing = false;
     }
 
     function reset() {
         timeoutIds.forEach(clearTimeout);
         timeoutIds = [];
-        isShowing = false;
+        showing = false;
 
-        const container = document.getElementById("letter-content");
+        const content = $("letter-content");
+        const endingElement = $("letter-ending");
 
-        if (container) {
-            container.replaceChildren();
-        }
+        if (content) content.innerHTML = "";
 
-        const ending = document.getElementById("letter-ending");
-
-        if (ending) {
-            ending.classList.remove("visible");
+        if (endingElement) {
+            endingElement.textContent = "";
+            endingElement.classList.remove("visible");
         }
     }
 
