@@ -13,7 +13,6 @@ document.addEventListener("DOMContentLoaded", () => {
         final: $("final-section")
     };
 
-    let currentScene = "home";
     let revealStarted = false;
     let memoriesStarted = false;
     let letterStarted = false;
@@ -23,20 +22,17 @@ document.addEventListener("DOMContentLoaded", () => {
     // --------------------------------
 
     function showScene(name) {
-        if (!scenes[name]) {
-            console.warn("Unknown scene:", name);
-            return;
-        }
+        const target = scenes[name];
+
+        if (!target) return;
 
         Object.entries(scenes).forEach(([key, scene]) => {
             if (!scene) return;
 
             scene.classList.toggle("active", key === name);
-            scene.classList.remove("fade-out");
         });
 
-        currentScene = name;
-        console.log("Current scene:", name);
+        console.log("Scene:", name);
     }
 
     // --------------------------------
@@ -52,14 +48,14 @@ document.addEventListener("DOMContentLoaded", () => {
     // --------------------------------
 
     window.addEventListener("birthday:started", () => {
-        const countdown = $("countdown");
+        $("countdown")?.classList.add("hidden");
+
         const message = $("countdown-message");
         const unlock = $("unlock-button");
 
-        if (countdown) countdown.classList.add("hidden");
-
         if (message) {
-            message.textContent = "INITIALIZING SOMETHING SPECIAL...";
+            message.textContent =
+                "INITIALIZING SOMETHING SPECIAL...";
             message.classList.add("visible");
         }
 
@@ -73,13 +69,13 @@ document.addEventListener("DOMContentLoaded", () => {
     // Birthday reveal
     // --------------------------------
 
-    const unlockButton = $("unlock-button");
+    $("unlock-button")?.addEventListener("click", async (event) => {
+        const button = event.currentTarget;
 
-    unlockButton?.addEventListener("click", async () => {
         if (revealStarted) return;
 
         revealStarted = true;
-        unlockButton.disabled = true;
+        button.disabled = true;
 
         showScene("reveal");
 
@@ -90,25 +86,17 @@ document.addEventListener("DOMContentLoaded", () => {
         } catch (error) {
             console.error("Birthday reveal failed:", error);
             revealStarted = false;
-            unlockButton.disabled = false;
+            button.disabled = false;
         }
     });
 
     // --------------------------------
-    // Photo sequence
+    // Multi-photo sequence
     // --------------------------------
 
     window.startPhotoSequence = async () => {
         showScene("photos");
-
-        if (!window.showBirthdayPhoto ||
-            !window.transformPhotoToAscii) {
-            console.warn("Photo system is not ready.");
-            return;
-        }
-
-        window.showBirthdayPhoto(0);
-        await window.transformPhotoToAscii();
+        await window.playBirthdayPhotoSequence?.();
     };
 
     // --------------------------------
@@ -119,18 +107,20 @@ document.addEventListener("DOMContentLoaded", () => {
         if (memoriesStarted) return;
 
         memoriesStarted = true;
+
         showScene("memories");
         window.initializeMemories?.();
     };
 
     // --------------------------------
-    // Read personal letter
+    // Personal letter
     // --------------------------------
 
     $("read-letter")?.addEventListener("click", () => {
         if (letterStarted) return;
 
         letterStarted = true;
+
         showScene("letter");
         window.showBirthdayLetter?.();
     });
