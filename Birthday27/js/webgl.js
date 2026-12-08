@@ -1,5 +1,4 @@
 
-
 const WebGL = (() => {
     let canvas;
     let gl;
@@ -38,9 +37,9 @@ const WebGL = (() => {
             float depth = max(1.0, -viewPosition.z);
 
             gl_PointSize = clamp(
-                aSize * uPixelRatio * (12.0 / depth),
+                aSize * uPixelRatio * (30.0 / depth),
                 1.0,
-                18.0
+                28.0
             );
 
             vColor = aColor;
@@ -63,7 +62,12 @@ const WebGL = (() => {
             }
 
             float glow = exp(-distanceFromCenter * 8.0);
-            float core = smoothstep(0.18, 0.0, distanceFromCenter);
+
+            float core = 1.0 - smoothstep(
+                0.0,
+                0.18,
+                distanceFromCenter
+            );
 
             vec3 color = vColor * (0.65 + glow * 0.8);
 
@@ -83,6 +87,7 @@ const WebGL = (() => {
         if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
             const error = gl.getShaderInfoLog(shader);
             gl.deleteShader(shader);
+
             throw new Error("Shader compilation failed: " + error);
         }
 
@@ -122,10 +127,12 @@ const WebGL = (() => {
     function resize() {
         if (!canvas || !gl) return;
 
-        pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = canvas.getBoundingClientRect();
 
-        width = window.innerWidth;
-        height = window.innerHeight;
+        width = rect.width || window.innerWidth;
+        height = rect.height || window.innerHeight;
+
+        pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
 
         canvas.width = Math.floor(width * pixelRatio);
         canvas.height = Math.floor(height * pixelRatio);
@@ -168,7 +175,7 @@ const WebGL = (() => {
         return buffer;
     }
 
-    function addParticles(name, data, mode = gl.POINTS) {
+    function addParticles(name, data, mode) {
         if (!gl || !program) return;
 
         removeParticles(name);
@@ -178,7 +185,7 @@ const WebGL = (() => {
         objects.set(name, {
             buffer,
             count: data.length / 7,
-            mode
+            mode: mode || gl.POINTS
         });
     }
 
@@ -204,14 +211,10 @@ const WebGL = (() => {
         gl.vertexAttribPointer(position, 3, gl.FLOAT, false, stride, 0);
 
         gl.enableVertexAttribArray(color);
-        gl.vertexAttribPointer(
-            color, 3, gl.FLOAT, false, stride, 12
-        );
+        gl.vertexAttribPointer(color, 3, gl.FLOAT, false, stride, 12);
 
         gl.enableVertexAttribArray(size);
-        gl.vertexAttribPointer(
-            size, 1, gl.FLOAT, false, stride, 24
-        );
+        gl.vertexAttribPointer(size, 1, gl.FLOAT, false, stride, 24);
 
         gl.drawArrays(object.mode, 0, object.count);
     }
@@ -221,7 +224,7 @@ const WebGL = (() => {
 
         const time = (now - startTime) / 1000;
 
-        gl.clearColor(0.008, 0.008, 0.025, 1);
+        gl.clearColor(0, 0, 0, 0);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
         gl.enable(gl.DEPTH_TEST);
@@ -239,7 +242,8 @@ const WebGL = (() => {
             100
         );
 
-        const view = createViewMatrix(0, 0, -9);
+        // Camera now faces the flower from the correct direction.
+        const view = createViewMatrix(0, 0, 9);
 
         gl.uniformMatrix4fv(
             gl.getUniformLocation(program, "uProjection"),
@@ -271,10 +275,12 @@ const WebGL = (() => {
     }
 
     function init(canvasElement) {
+        if (gl) destroy();
+
         canvas = canvasElement;
 
         gl = canvas.getContext("webgl", {
-            alpha: false,
+            alpha: true,
             antialias: true,
             depth: true,
             preserveDrawingBuffer: false
@@ -300,15 +306,22 @@ const WebGL = (() => {
     function destroy() {
         cancelAnimationFrame(animationId);
 
-        for (const name of objects.keys()) {
-            removeParticles(name);
+        if (gl) {
+            for (const name of objects.keys()) {
+                removeParticles(name);
+            }
+
+            if (program) {
+                gl.deleteProgram(program);
+            }
         }
 
         window.removeEventListener("resize", resize);
 
-        if (gl && program) {
-            gl.deleteProgram(program);
-        }
+        canvas = null;
+        gl = null;
+        program = null;
+        animationId = null;
     }
 
     return {
