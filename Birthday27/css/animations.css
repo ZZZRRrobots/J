@@ -160,3 +160,30 @@
         scroll-behavior: auto !important;
     }
 }
+
+/* Floating ASCII characters */
+
+.ascii-char.floating {
+    animation-name: asciiDrift;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    will-change: transform, opacity;
+}
+
+@keyframes asciiDrift {
+    0%, 100% {
+        transform: translate(0, 0);
+        opacity: 0.25;
+    }
+
+    50% {
+        transform: translate(var(--move-x), var(--move-y));
+        opacity: 0.85;
+    }
+}
+
+/* Smooth background movement */
+
+#ascii-background {
+    transition: transform 0.3s ease-out;
+}
