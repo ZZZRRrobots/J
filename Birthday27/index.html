@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,84 +6,190 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#050509">
 
-    <title>A Little Universe | Jaidaa</title>
+    <title>For Jaidaa — June 3, 2027</title>
 
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/animations.css">
     <link rel="stylesheet" href="css/responsive.css">
-
-    <!-- Three.js -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r160/three.min.js"></script>
 </head>
 
 <body>
 
+    <!-- Background universe -->
+    <canvas id="ascii-background"></canvas>
+
+    <!-- Main birthday universe -->
     <main id="universe">
 
-        <!-- ASCII Background -->
-        <div id="ascii-background"></div>
+        <!-- Countdown scene -->
+        <section id="home-section" class="scene active">
 
-        <!-- Main Scene -->
-        <section id="countdown-scene">
-
-            <div id="ascii-flower"></div>
-
-            <div id="name-container">
-                <pre id="ascii-name"></pre>
+            <div class="flower-container">
+                <canvas id="flower-canvas"></canvas>
             </div>
 
-            <div id="intro-text">
-                SOMETHING SPECIAL IS APPROACHING
+            <div class="home-content">
+
+                <p class="intro-text">
+                    A LITTLE UNIVERSE IS WAITING FOR YOU...
+                </p>
+
+                <h1 id="jaidaa-name">
+                    JAIDAA
+                </h1>
+
+                <p class="birthday-subtitle">
+                    SOMETHING SPECIAL IS COMING
+                </p>
+
+                <div id="countdown" class="countdown">
+
+                    <div class="time-unit">
+                        <span id="days">000</span>
+                        <small>DAYS</small>
+                    </div>
+
+                    <span class="time-separator">:</span>
+
+                    <div class="time-unit">
+                        <span id="hours">00</span>
+                        <small>HOURS</small>
+                    </div>
+
+                    <span class="time-separator">:</span>
+
+                    <div class="time-unit">
+                        <span id="minutes">00</span>
+                        <small>MINUTES</small>
+                    </div>
+
+                    <span class="time-separator">:</span>
+
+                    <div class="time-unit">
+                        <span id="seconds">00</span>
+                        <small>SECONDS</small>
+                    </div>
+
+                </div>
+
+                <p id="countdown-message" class="countdown-message">
+                    THE WAIT IS OVER.
+                </p>
+
+                <button id="unlock-button" class="unlock-button">
+                    ✦ UNLOCK YOUR DAY ✦
+                </button>
+
+            </div>
+        </section>
+
+
+        <!-- Birthday reveal -->
+        <section id="reveal-section" class="scene">
+
+            <div id="ascii-burst"></div>
+
+            <h1 id="birthday-title"></h1>
+
+            <canvas id="butterfly-canvas"></canvas>
+
+        </section>
+
+
+        <!-- Photo memories -->
+        <section id="photos-section" class="scene">
+
+            <div class="photo-container">
+
+                <div id="photo-display"></div>
+
+                <canvas id="photo-ascii-canvas"></canvas>
+
             </div>
 
-            <div id="countdown-container">
-                <div class="time-unit">
-                    <span id="days">000</span>
-                    <small>DAYS</small>
-                </div>
+        </section>
 
-                <span class="separator">:</span>
 
-                <div class="time-unit">
-                    <span id="hours">00</span>
-                    <small>HOURS</small>
-                </div>
+        <!-- Memory constellation -->
+        <section id="memories-section" class="scene">
 
-                <span class="separator">:</span>
-
-                <div class="time-unit">
-                    <span id="minutes">00</span>
-                    <small>MINUTES</small>
-                </div>
-
-                <span class="separator">:</span>
-
-                <div class="time-unit">
-                    <span id="seconds">00</span>
-                    <small>SECONDS</small>
-                </div>
+            <div class="memories-heading">
+                <p>EVERY STAR HOLDS A LITTLE MEMORY</p>
+                <h2>OUR LITTLE CONSTELLATION</h2>
             </div>
 
-            <p id="waiting-message">
-                A little universe is waiting for you...
-            </p>
+            <canvas id="memory-canvas"></canvas>
 
-            <button id="unlock-button" hidden>
-                ✦ UNLOCK YOUR DAY ✦
+            <div id="memory-message" class="memory-message">
+
+                <h3 id="memory-title"></h3>
+
+                <p id="memory-text"></p>
+
+                <button id="close-memory">
+                    CLOSE
+                </button>
+
+            </div>
+
+            <button id="read-letter" class="read-letter-button">
+                READ YOUR MESSAGE
             </button>
 
         </section>
 
-        <!-- Future Birthday Scenes -->
-        <section id="birthday-scene" hidden></section>
-        <section id="memories-scene" hidden></section>
-        <section id="letter-scene" hidden></section>
+
+        <!-- Personal letter -->
+        <section id="letter-section" class="scene">
+
+            <div class="letter-container">
+
+                <p class="letter-intro">
+                    AFTER ALL THE STARS, BUTTERFLIES,
+                    AND LITTLE PIECES OF THIS UNIVERSE...
+                </p>
+
+                <div id="letter-content"></div>
+
+                <p id="letter-ending"></p>
+
+            </div>
+
+        </section>
+
+
+        <!-- Final scene -->
+        <section id="final-section" class="scene">
+
+            <div id="final-butterflies"></div>
+
+            <div class="final-message">
+
+                <h1>JAIDAA</h1>
+
+                <p>HAPPY 16TH BIRTHDAY</p>
+
+                <p>MADE WITH CARE</p>
+                <p>JUST FOR YOU</p>
+
+                <span>06.03.2027</span>
+
+            </div>
+
+        </section>
 
     </main>
 
+
+    <!-- JavaScript: load dependencies before the controller -->
+    <script src="js/webgl.js"></script>
+    <script src="js/flower.js"></script>
     <script src="js/ascii.js"></script>
+    <script src="js/butterflies.js"></script>
     <script src="js/countdown.js"></script>
-    <script src="js/universe.js"></script>
+    <script src="js/photos.js"></script>
+    <script src="js/memories.js"></script>
+    <script src="js/letter.js"></script>
     <script src="js/transitions.js"></script>
     <script src="js/main.js"></script>
 
