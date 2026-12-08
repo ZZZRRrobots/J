@@ -1,1 +1,103 @@
 
+
+/* =================================
+   JAIDAA BIRTHDAY 2027
+   RESPONSIVE DESIGN
+================================= */
+
+/* Tablets */
+
+@media (max-width: 768px) {
+    #countdown-scene {
+        gap: 22px;
+        padding: 18px;
+    }
+
+    #ascii-background {
+        font-size: 10px;
+    }
+
+    #intro-text {
+        letter-spacing: 2px;
+    }
+}
+
+/* Mobile phones */
+
+@media (max-width: 480px) {
+    #countdown-scene {
+        gap: 20px;
+        padding: 12px;
+    }
+
+    #ascii-flower {
+        font-size: 10px;
+    }
+
+    #ascii-name {
+        font-size: 7px;
+    }
+
+    #intro-text {
+        max-width: 300px;
+        font-size: 10px;
+        letter-spacing: 1.5px;
+    }
+
+    #countdown-container {
+        gap: 5px;
+    }
+
+    .time-unit {
+        min-width: 48px;
+        gap: 6px;
+    }
+
+    .time-unit span {
+        font-size: 25px;
+    }
+
+    .time-unit small {
+        font-size: 7px;
+        letter-spacing: 1px;
+    }
+
+    .separator {
+        font-size: 20px;
+    }
+
+    #waiting-message {
+        max-width: 280px;
+        line-height: 1.6;
+    }
+
+    #unlock-button {
+        padding: 13px 20px;
+        font-size: 10px;
+        letter-spacing: 2px;
+    }
+}
+
+/* Short screens */
+
+@media (max-height: 650px) {
+    #countdown-scene {
+        gap: 12px;
+    }
+
+    #ascii-flower {
+        font-size: 9px;
+    }
+}
+
+/* Landscape phones */
+
+@media (max-height: 450px) and (orientation: landscape) {
+    #countdown-scene {
+        gap: 8px;
+    }
+
+    #ascii-flower {
+        display: none;
+    }
+}
