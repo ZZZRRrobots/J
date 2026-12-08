@@ -1,537 +1,526 @@
 
 const ASCII = (() => {
+    const BACKGROUND_CHARS = "01アイウエオカキクケコ✦.:*+";
+    const GLYPHS = "01.:*+x#%@";
 
-    const CHARACTERS = "01アイウエオカキクケコ✦.:*+";
-    const TEXT_CHARACTERS = " .,:;!+*#%@";
-    const canvasId = "ascii-background";
-
-    let canvas;
-    let ctx;
-    let particles = [];
-    let animationId;
-    let width = 0;
-    let height = 0;
-    let lastFrame = 0;
+    let backgroundCanvas;
+    let backgroundContext;
+    let backgroundParticles = [];
+    let backgroundAnimation = null;
 
     let decorationCanvas;
-    let decorationCtx;
-    let decorationAnimation;
-    let textObserver;
-    let resizeHandler;
+    let decorationContext;
 
-    const textCanvases = new Map();
+    let webglCanvas = null;
+    let observer = null;
+    let resizeObserver = null;
+    let initialized = false;
+    let refreshFrame = null;
 
-    const CONFIG = {
-        particleCount: 95,
-        speed: 0.3,
-        opacity: 0.42,
-        colors: [
-            "#91c9ff",
-            "#c8d5e5",
-            "#e8d4a9",
-            "#ffffff"
-        ]
-    };
+    const targets = [
+        "#jaidaa-name",
+        "#days",
+        "#hours",
+        "#minutes",
+        "#seconds"
+    ];
+
+    const particleNames = new Map();
 
     function random(min, max) {
         return Math.random() * (max - min) + min;
     }
 
-    function randomColor() {
-        return CONFIG.colors[
-            Math.floor(Math.random() * CONFIG.colors.length)
-        ];
-    }
+    function createBackgroundParticles() {
+        backgroundParticles = [];
 
-    /* =====================================
-       BACKGROUND ASCII UNIVERSE
-    ===================================== */
+        const count = Math.min(
+            150,
+            Math.floor(
+                (window.innerWidth * window.innerHeight) / 6500
+            )
+        );
 
-    function createParticle(initial = false) {
-        return {
-            x: random(0, width),
-            y: initial ? random(0, height) : -20,
-
-            char: CHARACTERS[
-                Math.floor(Math.random() * CHARACTERS.length)
-            ],
-
-            size: random(9, 16),
-            speed: random(0.12, CONFIG.speed),
-            opacity: random(0.12, CONFIG.opacity),
-            color: randomColor(),
-
-            drift: random(-0.2, 0.2),
-            phase: random(0, Math.PI * 2)
-        };
+        for (let i = 0; i < count; i++) {
+            backgroundParticles.push({
+                x: random(0, window.innerWidth),
+                y: random(0, window.innerHeight),
+                char: BACKGROUND_CHARS[
+                    Math.floor(random(0, BACKGROUND_CHARS.length))
+                ],
+                size: random(9, 15),
+                speed: random(0.08, 0.32),
+                drift: random(-0.12, 0.12),
+                opacity: random(0.12, 0.55),
+                color: Math.random() > 0.75
+                    ? "#e8d4a9"
+                    : Math.random() > 0.45
+                        ? "#91c9ff"
+                        : "#c8d5e5"
+            });
+        }
     }
 
     function resizeBackground() {
-        if (!canvas || !ctx) return;
+        if (!backgroundCanvas || !backgroundContext) return;
 
-        const ratio = Math.min(
-            window.devicePixelRatio || 1,
-            2
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+
+        backgroundCanvas.width = window.innerWidth * ratio;
+        backgroundCanvas.height = window.innerHeight * ratio;
+
+        backgroundCanvas.style.width = window.innerWidth + "px";
+        backgroundCanvas.style.height = window.innerHeight + "px";
+
+        backgroundContext.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+        createBackgroundParticles();
+    }
+
+    function drawBackground() {
+        if (!backgroundContext) return;
+
+        const ctx = backgroundContext;
+
+        ctx.clearRect(
+            0,
+            0,
+            window.innerWidth,
+            window.innerHeight
         );
 
-        width = window.innerWidth;
-        height = window.innerHeight;
+        for (const particle of backgroundParticles) {
+            particle.y -= particle.speed;
+            particle.x += particle.drift;
 
-        canvas.width = width * ratio;
-        canvas.height = height * ratio;
+            if (particle.y < -25) {
+                particle.y = window.innerHeight + 25;
+                particle.x = random(0, window.innerWidth);
+            }
 
-        canvas.style.width = width + "px";
-        canvas.style.height = height + "px";
+            if (particle.x < -20) {
+                particle.x = window.innerWidth + 20;
+            }
 
-        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    }
+            if (particle.x > window.innerWidth + 20) {
+                particle.x = -20;
+            }
 
-    function initializeParticles() {
-        particles = [];
+            ctx.globalAlpha = particle.opacity;
+            ctx.fillStyle = particle.color;
+            ctx.font = `${particle.size}px monospace`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
 
-        for (let i = 0; i < CONFIG.particleCount; i++) {
-            particles.push(createParticle(true));
-        }
-    }
-
-    function drawParticle(particle, time) {
-        const movement = Math.sin(
-            time * 0.0005 + particle.phase
-        ) * 5;
-
-        ctx.globalAlpha = particle.opacity;
-        ctx.fillStyle = particle.color;
-        ctx.font = `${particle.size}px monospace`;
-
-        ctx.fillText(
-            particle.char,
-            particle.x + movement,
-            particle.y
-        );
-    }
-
-    function updateParticle(particle) {
-        particle.y += particle.speed;
-        particle.x += particle.drift;
-
-        if (particle.y > height + 25) {
-            Object.assign(particle, createParticle());
-        }
-
-        if (particle.x < -25) particle.x = width + 25;
-        if (particle.x > width + 25) particle.x = -25;
-    }
-
-    function renderBackground(time) {
-        if (!ctx) return;
-
-        if (time - lastFrame < 33) {
-            animationId = requestAnimationFrame(renderBackground);
-            return;
-        }
-
-        lastFrame = time;
-
-        ctx.clearRect(0, 0, width, height);
-
-        for (const particle of particles) {
-            updateParticle(particle);
-            drawParticle(particle, time);
+            ctx.fillText(
+                particle.char,
+                particle.x,
+                particle.y
+            );
         }
 
         ctx.globalAlpha = 1;
 
-        animationId = requestAnimationFrame(renderBackground);
+        backgroundAnimation = requestAnimationFrame(drawBackground);
     }
 
-    /* =====================================
-       ASCII FLOWERS AROUND JAIDAA
-    ===================================== */
-
-    const decorations = [
-        { x: 0.13, y: 0.42, color: "#91c9ff", size: 17, phase: 0 },
-        { x: 0.85, y: 0.35, color: "#e8d4a9", size: 15, phase: 1 },
-        { x: 0.19, y: 0.83, color: "#e8d4a9", size: 13, phase: 2 },
-        { x: 0.79, y: 0.88, color: "#91c9ff", size: 16, phase: 3 }
-    ];
-
-    function drawAsciiFlower(x, y, size, color, time, phase) {
-        const pulse = 1 + Math.sin(time * 0.0015 + phase) * 0.12;
-
-        decorationCtx.save();
-
-        decorationCtx.translate(x, y);
-        decorationCtx.scale(pulse, pulse);
-
-        decorationCtx.textAlign = "center";
-        decorationCtx.textBaseline = "middle";
-        decorationCtx.font = `${size}px monospace`;
-        decorationCtx.fillStyle = color;
-
-        const flower = [
-            [" ", ".", " ", ".", " "],
-            [".", "✦", "+", "✦", "."],
-            [" ", "+", "*", "+", " "],
-            [" ", ".", "+", ".", " "]
-        ];
-
-        const spacing = size * 0.75;
-
-        flower.forEach((row, rowIndex) => {
-            row.forEach((character, colIndex) => {
-                if (character === " ") return;
-
-                decorationCtx.globalAlpha =
-                    character === "*" ? 1 : 0.55;
-
-                decorationCtx.fillText(
-                    character,
-                    (colIndex - 2) * spacing,
-                    (rowIndex - 1.5) * spacing
-                );
-            });
-        });
-
-        decorationCtx.restore();
-    }
-
-    function resizeDecorations() {
-        if (!decorationCanvas) return;
+    function drawDecoration() {
+        if (!decorationCanvas || !decorationContext) return;
 
         const rect = decorationCanvas.getBoundingClientRect();
+
         if (!rect.width || !rect.height) return;
 
-        const ratio = Math.min(
-            window.devicePixelRatio || 1,
-            2
-        );
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
 
         decorationCanvas.width = rect.width * ratio;
         decorationCanvas.height = rect.height * ratio;
 
-        decorationCtx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    }
+        decorationContext.setTransform(ratio, 0, 0, ratio, 0, 0);
 
-    function renderDecorations(time) {
-        if (!decorationCtx || !decorationCanvas) return;
+        const ctx = decorationContext;
 
-        const rect = decorationCanvas.getBoundingClientRect();
+        ctx.clearRect(0, 0, rect.width, rect.height);
 
-        decorationCtx.clearRect(0, 0, rect.width, rect.height);
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
 
-        for (const flower of decorations) {
-            const x = rect.width * flower.x;
-            const y = rect.height * flower.y;
+        const flowerPatterns = [
+            { radius: 26, petals: 8, glyph: "*" },
+            { radius: 48, petals: 12, glyph: "+" },
+            { radius: 72, petals: 16, glyph: "." }
+        ];
 
-            drawAsciiFlower(
-                x,
-                y,
-                flower.size,
-                flower.color,
-                time,
-                flower.phase
-            );
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = "11px monospace";
+
+        for (const pattern of flowerPatterns) {
+            for (let i = 0; i < pattern.petals; i++) {
+                const angle =
+                    (Math.PI * 2 * i) / pattern.petals;
+
+                const x =
+                    centerX + Math.cos(angle) * pattern.radius;
+
+                const y =
+                    centerY + Math.sin(angle) * pattern.radius * 0.45;
+
+                ctx.fillStyle = i % 3 === 0
+                    ? "rgba(232, 212, 169, 0.35)"
+                    : "rgba(145, 201, 255, 0.35)";
+
+                ctx.fillText(pattern.glyph, x, y);
+            }
         }
 
-        decorationAnimation =
-            requestAnimationFrame(renderDecorations);
+        ctx.fillStyle = "rgba(200, 213, 229, 0.35)";
+        ctx.fillText("✦", centerX, centerY);
     }
 
-    /* =====================================
-       ACTUAL ASCII TEXT RENDERING
-    ===================================== */
+    function createWebGLCanvas() {
+        const home = document.querySelector("#home-section");
 
-    function renderText(element, value, options = {}) {
-        if (!element) return;
+        if (!home) return null;
 
-        value = String(value ?? "");
+        webglCanvas = document.createElement("canvas");
+        webglCanvas.id = "ascii-3d-canvas";
 
-        let overlay = textCanvases.get(element);
+        Object.assign(webglCanvas.style, {
+            position: "absolute",
+            inset: "0",
+            width: "100%",
+            height: "100%",
+            pointerEvents: "none",
+            zIndex: "5"
+        });
 
-        if (!overlay) {
-            overlay = document.createElement("canvas");
-            overlay.className = "ascii-text-canvas";
-            overlay.setAttribute("aria-hidden", "true");
+        home.appendChild(webglCanvas);
 
-            element.style.position = "relative";
-            element.style.color = "transparent";
-            element.style.textShadow = "none";
+        return webglCanvas;
+    }
 
-            element.appendChild(overlay);
-            textCanvases.set(element, overlay);
+    function getColor(element) {
+        const style = window.getComputedStyle(element);
+        const color = style.color;
+
+        const match = color.match(
+            /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/
+        );
+
+        if (!match) {
+            return [0.72, 0.82, 0.95];
         }
 
-        const rect = element.getBoundingClientRect();
+        return [
+            Number(match[1]) / 255,
+            Number(match[2]) / 255,
+            Number(match[3]) / 255
+        ];
+    }
 
-        if (!rect.width || !rect.height) return;
+    function createTextParticles(element) {
+        if (!webglCanvas || !element) return [];
 
-        const ratio = Math.min(
-            window.devicePixelRatio || 1,
-            2
-        );
+        const text = element.textContent.trim();
 
-        overlay.width = Math.ceil(rect.width * ratio);
-        overlay.height = Math.ceil(rect.height * ratio);
+        if (!text) return [];
 
-        overlay.style.position = "absolute";
-        overlay.style.inset = "0";
-        overlay.style.width = "100%";
-        overlay.style.height = "100%";
-        overlay.style.pointerEvents = "none";
-        overlay.style.overflow = "visible";
+        const elementRect = element.getBoundingClientRect();
+        const canvasRect = webglCanvas.getBoundingClientRect();
 
-        const output = overlay.getContext("2d");
+        if (!elementRect.width || !elementRect.height) return [];
 
-        output.setTransform(ratio, 0, 0, ratio, 0, 0);
-        output.clearRect(0, 0, rect.width, rect.height);
+        const sourceCanvas = document.createElement("canvas");
+        const sourceContext = sourceCanvas.getContext("2d", {
+            willReadFrequently: true
+        });
 
-        const source = document.createElement("canvas");
-        source.width = Math.ceil(rect.width * ratio);
-        source.height = Math.ceil(rect.height * ratio);
+        const sourceWidth = Math.ceil(elementRect.width);
+        const sourceHeight = Math.ceil(elementRect.height);
 
-        const sourceCtx = source.getContext("2d");
+        sourceCanvas.width = sourceWidth;
+        sourceCanvas.height = sourceHeight;
 
-        const computed = getComputedStyle(element);
+        const style = window.getComputedStyle(element);
 
-        const fontSize = parseFloat(computed.fontSize) || 30;
-        const fontWeight = options.fontWeight || computed.fontWeight || "400";
-        const fontFamily = options.fontFamily || "Georgia, serif";
+        const fontSize = parseFloat(style.fontSize) || 24;
+        const fontWeight = style.fontWeight || "600";
+        const fontFamily = style.fontFamily || "monospace";
 
-        sourceCtx.setTransform(ratio, 0, 0, ratio, 0, 0);
-        sourceCtx.fillStyle = "#ffffff";
-        sourceCtx.textAlign = "center";
-        sourceCtx.textBaseline = "middle";
-
-        sourceCtx.font = `${fontWeight} ${fontSize}px ${fontFamily}`;
-
-        const horizontalPadding = Math.min(8, rect.width * 0.03);
-
-        sourceCtx.fillText(
-            value,
-            rect.width / 2,
-            rect.height / 2,
-            rect.width - horizontalPadding * 2
-        );
-
-        const pixels = sourceCtx.getImageData(
+        sourceContext.clearRect(
             0,
             0,
-            source.width,
-            source.height
+            sourceWidth,
+            sourceHeight
+        );
+
+        sourceContext.font =
+            `${fontWeight} ${fontSize}px ${fontFamily}`;
+
+        sourceContext.textAlign = "center";
+        sourceContext.textBaseline = "middle";
+        sourceContext.fillStyle = "#ffffff";
+
+        sourceContext.fillText(
+            text,
+            sourceWidth / 2,
+            sourceHeight / 2,
+            sourceWidth
+        );
+
+        const pixels = sourceContext.getImageData(
+            0,
+            0,
+            sourceWidth,
+            sourceHeight
         ).data;
 
-        const step = options.step || (
-            fontSize > 45 ? 5 : 4
-        );
+        const step = Math.max(3, Math.round(fontSize / 5));
 
-        const glyphs = options.characters || TEXT_CHARACTERS;
+        const glyphs = window.WebGL.getGlyphs();
+        const color = getColor(element);
 
-        output.textAlign = "center";
-        output.textBaseline = "middle";
-        output.font = `${Math.max(5, step + 1)}px monospace`;
+        const worldHeight = 2 * 9 * Math.tan(Math.PI / 6);
+        const worldPerPixel = worldHeight / canvasRect.height;
 
-        for (let y = 0; y < source.height; y += step) {
-            for (let x = 0; x < source.width; x += step) {
+        const particles = [];
 
-                const index = (y * source.width + x) * 4;
-                const brightness = pixels[index + 3] / 255;
+        const centerX =
+            elementRect.left - canvasRect.left + elementRect.width / 2;
 
-                if (brightness < 0.2) continue;
+        const centerY =
+            elementRect.top - canvasRect.top + elementRect.height / 2;
+
+        for (let y = 0; y < sourceHeight; y += step) {
+            for (let x = 0; x < sourceWidth; x += step) {
+                const pixelIndex = (y * sourceWidth + x) * 4;
+                const alpha = pixels[pixelIndex + 3];
+
+                if (alpha < 100) continue;
+
+                const screenX =
+                    elementRect.left - canvasRect.left + x;
+
+                const screenY =
+                    elementRect.top - canvasRect.top + y;
+
+                const worldX =
+                    (screenX - canvasRect.width / 2) * worldPerPixel;
+
+                const worldY =
+                    (canvasRect.height / 2 - screenY) * worldPerPixel;
+
+                const depth = random(-0.28, 0.28);
 
                 const glyphIndex = Math.floor(
-                    brightness * (glyphs.length - 1)
+                    random(0, glyphs.length)
                 );
 
-                const glyph = glyphs[glyphIndex];
+                const brightness = random(0.82, 1.12);
 
-                const variation = Math.sin(
-                    x * 0.04 + y * 0.03
-                );
+                particles.push(
+                    worldX,
+                    worldY,
+                    depth,
 
-                const isBright = brightness > 0.75;
+                    Math.min(1, color[0] * brightness),
+                    Math.min(1, color[1] * brightness),
+                    Math.min(1, color[2] * brightness),
 
-                output.globalAlpha = isBright ? 0.95 : 0.65;
-
-                output.fillStyle = options.color ||
-                    (
-                        variation > 0.65
-                            ? "#e8d4a9"
-                            : "#c8d5e5"
-                    );
-
-                output.fillText(
-                    glyph,
-                    x / ratio,
-                    y / ratio
+                    Math.max(2.5, step * 0.85),
+                    glyphIndex
                 );
             }
         }
 
-        output.globalAlpha = 1;
+        return particles;
+    }
+
+    function renderAsciiText(element) {
+        if (!initialized || !element || !window.WebGL) return;
+
+        const selector = element.id || (
+            element.dataset.asciiId ||
+            "ascii-element-" + Math.random().toString(36).slice(2)
+        );
+
+        element.dataset.asciiId = selector;
+
+        const particleName = "text-" + selector;
+
+        const particles = createTextParticles(element);
+
+        window.WebGL.updateParticles(
+            particleName,
+            particles
+        );
+
+        particleNames.set(element, particleName);
+
+        element.style.color = "transparent";
+        element.style.textShadow = "none";
     }
 
     function renderHomeText() {
-        const name = document.getElementById("jaidaa-name");
+        if (!initialized) return;
 
-        if (name) {
-            renderText(name, name.textContent.trim(), {
-                step: 4,
-                fontFamily: "Georgia, serif"
-            });
-        }
-
-        ["days", "hours", "minutes", "seconds"].forEach(id => {
-            const element = document.getElementById(id);
+        for (const selector of targets) {
+            const element = document.querySelector(selector);
 
             if (element) {
-                renderText(element, element.textContent.trim(), {
-                    step: 4,
-                    fontFamily: "Georgia, serif"
-                });
+                renderAsciiText(element);
             }
+        }
+    }
+
+    function scheduleRefresh() {
+        if (refreshFrame !== null) {
+            cancelAnimationFrame(refreshFrame);
+        }
+
+        refreshFrame = requestAnimationFrame(() => {
+            refreshFrame = null;
+            renderHomeText();
+            drawDecoration();
         });
     }
 
     function observeCountdown() {
-        if (textObserver) {
-            textObserver.disconnect();
-        }
+        const countdown = document.querySelector(".countdown");
 
-        textObserver = new MutationObserver(mutations => {
-            for (const mutation of mutations) {
-                const element = mutation.target;
+        if (!countdown) return;
 
-                if (!element.id) continue;
-
-                renderText(element, element.textContent.trim(), {
-                    step: 4,
-                    fontFamily: "Georgia, serif"
-                });
-            }
+        observer = new MutationObserver(() => {
+            scheduleRefresh();
         });
 
-        ["days", "hours", "minutes", "seconds"].forEach(id => {
-            const element = document.getElementById(id);
-
-            if (element) {
-                textObserver.observe(element, {
-                    childList: true,
-                    characterData: true,
-                    subtree: true
-                });
-            }
+        observer.observe(countdown, {
+            childList: true,
+            characterData: true,
+            subtree: true
         });
     }
 
-    /* =====================================
-       GENERAL UTILITIES
-    ===================================== */
+    function observeLayout() {
+        if (!window.ResizeObserver) return;
 
-    function createText(text, width = 40) {
-        const result = [];
+        resizeObserver = new ResizeObserver(() => {
+            scheduleRefresh();
+        });
 
-        for (let i = 0; i < text.length; i += width) {
-            result.push(text.slice(i, i + width));
-        }
+        const home = document.querySelector("#home-section");
+        const name = document.querySelector("#jaidaa-name");
+        const countdown = document.querySelector(".countdown");
 
-        return result.join("\n");
+        if (home) resizeObserver.observe(home);
+        if (name) resizeObserver.observe(name);
+        if (countdown) resizeObserver.observe(countdown);
     }
-
-    function createBurst(x, y, amount = 80) {
-        const burst = [];
-
-        for (let i = 0; i < amount; i++) {
-            const angle = random(0, Math.PI * 2);
-            const speed = random(1, 5);
-
-            burst.push({
-                x,
-                y,
-                vx: Math.cos(angle) * speed,
-                vy: Math.sin(angle) * speed,
-
-                char: CHARACTERS[
-                    Math.floor(Math.random() * CHARACTERS.length)
-                ],
-
-                life: 1,
-                color: randomColor()
-            });
-        }
-
-        return burst;
-    }
-
-    /* =====================================
-       INITIALIZATION
-    ===================================== */
 
     function initialize() {
-        canvas = document.getElementById(canvasId);
+        if (initialized) return;
 
-        if (!canvas) {
-            console.warn("ASCII background canvas not found.");
-            return;
+        backgroundCanvas = document.querySelector("#ascii-background");
+
+        if (backgroundCanvas) {
+            backgroundContext = backgroundCanvas.getContext("2d");
+
+            resizeBackground();
+            drawBackground();
         }
 
-        ctx = canvas.getContext("2d");
-
-        resizeBackground();
-        initializeParticles();
-
-        decorationCanvas = document.getElementById(
-            "name-decoration-canvas"
+        decorationCanvas = document.querySelector(
+            "#name-decoration-canvas"
         );
 
         if (decorationCanvas) {
-            decorationCtx = decorationCanvas.getContext("2d");
-
-            resizeDecorations();
-
-            decorationAnimation =
-                requestAnimationFrame(renderDecorations);
+            decorationContext = decorationCanvas.getContext("2d");
+            drawDecoration();
         }
 
-        resizeHandler = () => {
-            resizeBackground();
-            resizeDecorations();
+        try {
+            const canvas = createWebGLCanvas();
 
-            requestAnimationFrame(renderHomeText);
-        };
+            if (!canvas) {
+                throw new Error("Home section was not found.");
+            }
 
-        window.addEventListener("resize", resizeHandler);
+            window.WebGL.init(canvas);
 
-        renderHomeText();
-        observeCountdown();
+            initialized = true;
 
-        animationId = requestAnimationFrame(renderBackground);
+            renderHomeText();
+            observeCountdown();
+            observeLayout();
+
+            window.addEventListener("resize", scheduleRefresh);
+        } catch (error) {
+            console.error("ASCII initialization failed:", error);
+
+            if (webglCanvas) {
+                webglCanvas.remove();
+                webglCanvas = null;
+            }
+
+            if (window.WebGL) {
+                window.WebGL.destroy();
+            }
+
+            document.querySelectorAll(targets.join(",")).forEach(
+                element => {
+                    element.style.color = "";
+                    element.style.textShadow = "";
+                }
+            );
+        }
     }
 
     function stop() {
-        cancelAnimationFrame(animationId);
-        cancelAnimationFrame(decorationAnimation);
-
-        if (resizeHandler) {
-            window.removeEventListener("resize", resizeHandler);
+        if (backgroundAnimation !== null) {
+            cancelAnimationFrame(backgroundAnimation);
+            backgroundAnimation = null;
         }
 
-        if (textObserver) {
-            textObserver.disconnect();
+        if (refreshFrame !== null) {
+            cancelAnimationFrame(refreshFrame);
+            refreshFrame = null;
         }
+
+        if (observer) {
+            observer.disconnect();
+            observer = null;
+        }
+
+        if (resizeObserver) {
+            resizeObserver.disconnect();
+            resizeObserver = null;
+        }
+
+        window.removeEventListener("resize", scheduleRefresh);
+
+        if (window.WebGL) {
+            window.WebGL.destroy();
+        }
+
+        if (webglCanvas) {
+            webglCanvas.remove();
+            webglCanvas = null;
+        }
+
+        particleNames.clear();
+        initialized = false;
     }
 
     return {
         initialize,
         stop,
-        createText,
-        createBurst,
-        renderText,
+        renderAsciiText,
         renderHomeText
     };
-
 })();
 
 window.initializeAscii = ASCII.initialize;
 window.stopAscii = ASCII.stop;
-window.renderAsciiText = ASCII.renderText;
+window.renderAsciiText = ASCII.renderAsciiText;
 window.renderHomeAscii = ASCII.renderHomeText;
