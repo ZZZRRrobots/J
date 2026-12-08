@@ -1,237 +1,245 @@
 
 const Photos = (() => {
-    let canvas;
-    let ctx;
+    const $ = (id) => document.getElementById(id);
+
+    const characters = "@#W$9876543210?!abc;:+=-,._ ";
+
     let images = [];
     let currentIndex = 0;
-    let animationId = null;
-    let animationProgress = 0;
-    let isTransforming = false;
+    let animationFrame = null;
 
-    const ASCII_CHARS = " .,:;irsXA253hMHGS#9B&@";
+    const wait = (ms) =>
+        new Promise(resolve => setTimeout(resolve, ms));
 
-    const CONFIG = {
-        characterWidth: 7,
-        characterHeight: 10,
-        maxWidth: 650,
-        imageQuality: 0.85,
-        transformSpeed: 0.008
-    };
-
-    function loadImages(sources) {
+    // Load the birthday photos.
+    async function loadImages(sources) {
         images = [];
 
-        return Promise.all(
-            sources.map((source) => {
-                return new Promise((resolve) => {
-                    const image = new Image();
+        for (const source of sources) {
+            const image = new Image();
+            image.src = source;
 
-                    image.onload = () => {
-                        images.push(image);
-                        resolve(image);
-                    };
-
-                    image.onerror = () => {
-                        console.warn("Could not load image:", source);
-                        resolve(null);
-                    };
-
-                    image.src = source;
+            try {
+                await new Promise((resolve, reject) => {
+                    image.onload = resolve;
+                    image.onerror = reject;
                 });
-            })
-        );
-    }
 
-    function createCanvas() {
-        canvas = document.getElementById("photo-ascii-canvas");
-
-        if (!canvas) {
-            console.warn("Photo ASCII canvas not found.");
-            return false;
+                images.push(image);
+            } catch (error) {
+                console.warn("Could not load photo:", source);
+            }
         }
 
-        ctx = canvas.getContext("2d", {
-            willReadFrequently: true
-        });
-
-        return true;
+        console.log(`${images.length} birthday photos loaded.`);
+        return images.length;
     }
 
-    function drawImage(image) {
-        if (!ctx || !image) return;
+    // Prepare the ASCII canvas.
+    function createCanvas() {
+        const canvas = $("photo-ascii-canvas");
+
+        if (!canvas) return null;
+
+        const width = Math.max(1, canvas.clientWidth);
+        const height = Math.max(1, canvas.clientHeight);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+
+        const ctx = canvas.getContext("2d");
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        return { canvas, ctx, width, height };
+    }
+
+    // Display a photograph.
+    function showPhoto(index) {
+        if (!images.length) return;
+
+        currentIndex = Math.max(
+            0,
+            Math.min(index, images.length - 1)
+        );
+
+        const display = $("photo-display");
+        const image = images[currentIndex];
+
+        if (!display || !image) return;
+
+        display.innerHTML = "";
+
+        const element = document.createElement("img");
+
+        element.src = image.src;
+        element.alt = "A birthday memory";
+        element.draggable = false;
+
+        display.appendChild(element);
+
+        const canvas = $("photo-ascii-canvas");
+
+        if (canvas) {
+            canvas.style.opacity = "0";
+        }
+    }
+
+    // Draw the photograph into an offscreen canvas.
+    function prepareImage(image, width, height) {
+        const offscreen = document.createElement("canvas");
+        const ctx = offscreen.getContext("2d");
+
+        offscreen.width = width;
+        offscreen.height = height;
 
         const scale = Math.min(
-            1,
-            CONFIG.maxWidth / image.width
+            width / image.width,
+            height / image.height
         );
 
-        const width = Math.floor(image.width * scale);
-        const height = Math.floor(image.height * scale);
+        const drawWidth = image.width * scale;
+        const drawHeight = image.height * scale;
 
-        canvas.width = width;
-        canvas.height = height;
+        const x = (width - drawWidth) / 2;
+        const y = (height - drawHeight) / 2;
 
-        ctx.clearRect(0, 0, width, height);
-        ctx.drawImage(image, 0, 0, width, height);
+        ctx.fillStyle = "#050509";
+        ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(image, x, y, drawWidth, drawHeight);
+
+        return ctx.getImageData(0, 0, width, height);
     }
 
-    function getAsciiCharacter(brightness) {
-        const index = Math.floor(
-            (brightness / 255) * (ASCII_CHARS.length - 1)
-        );
+    // Convert the image into ASCII characters.
+    async function transformToAscii(duration = 4500) {
+        if (!images.length) return;
 
-        return ASCII_CHARS[index];
-    }
+        const image = images[currentIndex];
+        const setup = createCanvas();
 
-    function convertToAscii(progress = 1) {
-        if (!ctx || !canvas) return;
+        if (!setup || !image) return;
 
-        const imageData = ctx.getImageData(
-            0, 0, canvas.width, canvas.height
+        const { canvas, ctx, width, height } = setup;
+
+        const cellWidth = width < 500 ? 7 : 9;
+        const cellHeight = cellWidth * 1.65;
+
+        const columns = Math.ceil(width / cellWidth);
+        const rows = Math.ceil(height / cellHeight);
+
+        const sampleWidth = Math.max(1, columns);
+        const sampleHeight = Math.max(1, rows);
+
+        const imageData = prepareImage(
+            image,
+            sampleWidth,
+            sampleHeight
         );
 
         const pixels = imageData.data;
-
-        const columns = Math.floor(
-            canvas.width / CONFIG.characterWidth
-        );
-
-        const rows = Math.floor(
-            canvas.height / CONFIG.characterHeight
-        );
-
-        const output = document.createElement("canvas");
-
-        output.width = columns * CONFIG.characterWidth;
-        output.height = rows * CONFIG.characterHeight;
-
-        const outputCtx = output.getContext("2d");
-
-        outputCtx.fillStyle = "#080710";
-        outputCtx.fillRect(0, 0, output.width, output.height);
-
-        outputCtx.font = `${CONFIG.characterHeight}px monospace`;
-        outputCtx.textBaseline = "top";
-
         const total = columns * rows;
-        const visible = Math.floor(total * progress);
 
-        let position = 0;
+        const fontSize = cellWidth * 1.1;
 
-        for (let row = 0; row < rows; row++) {
-            for (let column = 0; column < columns; column++) {
-                const pixelX = Math.min(
-                    column * CONFIG.characterWidth,
-                    canvas.width - 1
+        ctx.font = `${fontSize}px monospace`;
+        ctx.textBaseline = "top";
+
+        canvas.style.opacity = "1";
+
+        const start = performance.now();
+
+        return new Promise(resolve => {
+            function draw(now) {
+                const progress = Math.min(
+                    1,
+                    (now - start) / duration
                 );
 
-                const pixelY = Math.min(
-                    row * CONFIG.characterHeight,
-                    canvas.height - 1
-                );
+                const revealed = Math.floor(total * progress);
 
-                const index =
-                    (pixelY * canvas.width + pixelX) * 4;
+                ctx.clearRect(0, 0, width, height);
 
-                const red = pixels[index];
-                const green = pixels[index + 1];
-                const blue = pixels[index + 2];
+                for (let i = 0; i < revealed; i++) {
+                    const column = i % columns;
+                    const row = Math.floor(i / columns);
 
-                const brightness =
-                    red * 0.299 +
-                    green * 0.587 +
-                    blue * 0.114;
+                    const pixelIndex =
+                        (row * sampleWidth + column) * 4;
 
-                const character = position < visible
-                    ? getAsciiCharacter(brightness)
-                    : " ";
+                    const red = pixels[pixelIndex];
+                    const green = pixels[pixelIndex + 1];
+                    const blue = pixels[pixelIndex + 2];
 
-                outputCtx.fillStyle = `rgb(${red},${green},${blue})`;
+                    const brightness =
+                        red * 0.299 +
+                        green * 0.587 +
+                        blue * 0.114;
 
-                outputCtx.fillText(
-                    character,
-                    column * CONFIG.characterWidth,
-                    row * CONFIG.characterHeight
-                );
+                    const characterIndex = Math.floor(
+                        (brightness / 255) *
+                        (characters.length - 1)
+                    );
 
-                position++;
+                    const character =
+                        characters[characterIndex];
+
+                    ctx.fillStyle =
+                        `rgb(${red}, ${green}, ${blue})`;
+
+                    ctx.fillText(
+                        character,
+                        column * cellWidth,
+                        row * cellHeight
+                    );
+                }
+
+                if (progress < 1) {
+                    animationFrame = requestAnimationFrame(draw);
+                } else {
+                    animationFrame = null;
+                    resolve();
+                }
             }
-        }
 
-        const display = document.getElementById("photo-display");
-
-        if (display) {
-            display.replaceChildren(output);
-            output.style.width = "100%";
-            output.style.height = "auto";
-            output.style.display = "block";
-            output.style.imageRendering = "pixelated";
-        }
+            animationFrame = requestAnimationFrame(draw);
+        });
     }
 
-    function showPhoto(index = 0) {
-        if (!images.length || !createCanvas()) return;
-
-        currentIndex =
-            ((index % images.length) + images.length) %
-            images.length;
-
-        drawImage(images[currentIndex]);
-        animationProgress = 0;
-        isTransforming = false;
-
-        const display = document.getElementById("photo-display");
-
-        if (display) {
-            display.replaceChildren(images[currentIndex]);
-            images[currentIndex].style.width = "100%";
-            images[currentIndex].style.height = "auto";
-        }
-    }
-
-    function transformToAscii() {
-        if (!images.length || !createCanvas()) return;
-
-        const image = images[currentIndex];
-
-        if (!image) return;
-
-        drawImage(image);
-
-        isTransforming = true;
-        animationProgress = 0;
-
-        cancelAnimationFrame(animationId);
-
-        function animate() {
-            animationProgress = Math.min(
-                1,
-                animationProgress + CONFIG.transformSpeed
-            );
-
-            convertToAscii(animationProgress);
-
-            if (animationProgress < 1 && isTransforming) {
-                animationId = requestAnimationFrame(animate);
-            } else {
-                isTransforming = false;
-            }
+    // Play every loaded photograph.
+    async function playSequence() {
+        if (!images.length) {
+            console.warn("No birthday photos have been loaded.");
+            window.enterMemories?.();
+            return;
         }
 
-        animationId = requestAnimationFrame(animate);
+        for (let i = 0; i < images.length; i++) {
+            showPhoto(i);
+
+            await wait(1200);
+            await transformToAscii(4500);
+            await wait(1800);
+        }
+
+        window.enterMemories?.();
     }
 
     function nextPhoto() {
         if (!images.length) return;
 
-        showPhoto(currentIndex + 1);
+        currentIndex = (currentIndex + 1) % images.length;
+        showPhoto(currentIndex);
     }
 
     function destroy() {
-        isTransforming = false;
-        cancelAnimationFrame(animationId);
+        if (animationFrame !== null) {
+            cancelAnimationFrame(animationFrame);
+            animationFrame = null;
+        }
+
         images = [];
-        currentIndex = 0;
     }
 
     return {
@@ -239,6 +247,7 @@ const Photos = (() => {
         showPhoto,
         transformToAscii,
         nextPhoto,
+        playSequence,
         destroy
     };
 })();
@@ -247,4 +256,4 @@ window.loadBirthdayPhotos = Photos.loadImages;
 window.showBirthdayPhoto = Photos.showPhoto;
 window.transformPhotoToAscii = Photos.transformToAscii;
 window.nextBirthdayPhoto = Photos.nextPhoto;
-          
+window.playBirthdayPhotoSequence = Photos.playSequence;
