@@ -1,1 +1,92 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#050509">
+
+    <title>A Little Universe | Jaidaa</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="css/responsive.css">
+
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r160/three.min.js"></script>
+</head>
+
+<body>
+
+    <main id="universe">
+
+        <!-- ASCII Background -->
+        <div id="ascii-background"></div>
+
+        <!-- Main Scene -->
+        <section id="countdown-scene">
+
+            <div id="ascii-flower"></div>
+
+            <div id="name-container">
+                <pre id="ascii-name"></pre>
+            </div>
+
+            <div id="intro-text">
+                SOMETHING SPECIAL IS APPROACHING
+            </div>
+
+            <div id="countdown-container">
+                <div class="time-unit">
+                    <span id="days">000</span>
+                    <small>DAYS</small>
+                </div>
+
+                <span class="separator">:</span>
+
+                <div class="time-unit">
+                    <span id="hours">00</span>
+                    <small>HOURS</small>
+                </div>
+
+                <span class="separator">:</span>
+
+                <div class="time-unit">
+                    <span id="minutes">00</span>
+                    <small>MINUTES</small>
+                </div>
+
+                <span class="separator">:</span>
+
+                <div class="time-unit">
+                    <span id="seconds">00</span>
+                    <small>SECONDS</small>
+                </div>
+            </div>
+
+            <p id="waiting-message">
+                A little universe is waiting for you...
+            </p>
+
+            <button id="unlock-button" hidden>
+                ✦ UNLOCK YOUR DAY ✦
+            </button>
+
+        </section>
+
+        <!-- Future Birthday Scenes -->
+        <section id="birthday-scene" hidden></section>
+        <section id="memories-scene" hidden></section>
+        <section id="letter-scene" hidden></section>
+
+    </main>
+
+    <script src="js/ascii.js"></script>
+    <script src="js/countdown.js"></script>
+    <script src="js/universe.js"></script>
+    <script src="js/transitions.js"></script>
+    <script src="js/main.js"></script>
+
+</body>
+</html>
