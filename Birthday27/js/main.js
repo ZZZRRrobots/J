@@ -1,5 +1,7 @@
 
 document.addEventListener("DOMContentLoaded", () => {
+    "use strict";
+
     console.log("JAIDAA — Birthday Universe 2027");
 
     const $ = (id) => document.getElementById(id);
@@ -24,43 +26,78 @@ document.addEventListener("DOMContentLoaded", () => {
     function showScene(name) {
         const target = scenes[name];
 
-        if (!target) return;
+        if (!target) {
+            console.error(`Unknown scene: ${name}`);
+            return false;
+        }
 
         Object.entries(scenes).forEach(([key, scene]) => {
             if (!scene) return;
 
-            scene.classList.toggle("active", key === name);
+            const isActive = key === name;
+
+            scene.classList.toggle("active", isActive);
+            scene.classList.remove("fade-out");
         });
 
         console.log("Scene:", name);
+
+        return true;
     }
 
     // --------------------------------
-    // Initial systems
+    // Initialize systems
     // --------------------------------
 
-    window.initializeAscii?.();
-    window.initializeFlower?.();
-    window.initializeCountdown?.();
+    function initializeSystems() {
+        const systems = [
+            ["ASCII", window.initializeAscii],
+            ["Flower", window.initializeFlower],
+            ["Countdown", window.initializeCountdown]
+        ];
+
+        systems.forEach(([name, initialize]) => {
+            if (typeof initialize !== "function") {
+                console.warn(`${name} system is unavailable.`);
+                return;
+            }
+
+            try {
+                initialize();
+            } catch (error) {
+                console.error(`${name} initialization failed:`, error);
+            }
+        });
+    }
+
+    initializeSystems();
 
     // --------------------------------
-    // Birthday countdown completion
+    // Countdown completion
     // --------------------------------
 
     window.addEventListener("birthday:started", () => {
-        $("countdown")?.classList.add("hidden");
-
+        const countdown = $("countdown");
         const message = $("countdown-message");
         const unlock = $("unlock-button");
 
+        countdown?.classList.add("hidden");
+
         if (message) {
-            message.textContent =
-                "INITIALIZING SOMETHING SPECIAL...";
+            message.textContent = "INITIALIZING SOMETHING SPECIAL...";
             message.classList.add("visible");
         }
 
-        setTimeout(() => {
-            message?.classList.remove("visible");
+        if (unlock) {
+            unlock.classList.remove("visible");
+            unlock.disabled = false;
+        }
+
+        window.setTimeout(() => {
+            if (message) {
+                message.classList.remove("visible");
+            }
+
             unlock?.classList.add("visible");
         }, 2500);
     });
@@ -74,33 +111,53 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (revealStarted) return;
 
+        if (typeof window.playBirthdayReveal !== "function") {
+            console.error("Birthday reveal system is unavailable.");
+            return;
+        }
+
         revealStarted = true;
         button.disabled = true;
 
         showScene("reveal");
 
-        window.initializeButterflies?.();
-
         try {
-            await window.playBirthdayReveal?.();
+            window.initializeButterflies?.();
+
+            await window.playBirthdayReveal();
+
         } catch (error) {
             console.error("Birthday reveal failed:", error);
+
             revealStarted = false;
             button.disabled = false;
+
+            showScene("home");
         }
     });
 
     // --------------------------------
-    // Multi-photo sequence
+    // Photo sequence
     // --------------------------------
 
     window.startPhotoSequence = async () => {
         showScene("photos");
-        await window.playBirthdayPhotoSequence?.();
+
+        if (typeof window.playBirthdayPhotoSequence === "function") {
+            try {
+                await window.playBirthdayPhotoSequence();
+            } catch (error) {
+                console.error("Photo sequence failed:", error);
+                window.enterMemories();
+            }
+        } else {
+            console.warn("Photo sequence unavailable. Skipping to memories.");
+            window.enterMemories();
+        }
     };
 
     // --------------------------------
-    // Memories
+    // Memory constellation
     // --------------------------------
 
     window.enterMemories = () => {
@@ -109,7 +166,12 @@ document.addEventListener("DOMContentLoaded", () => {
         memoriesStarted = true;
 
         showScene("memories");
-        window.initializeMemories?.();
+
+        try {
+            window.initializeMemories?.();
+        } catch (error) {
+            console.error("Memory constellation failed:", error);
+        }
     };
 
     // --------------------------------
@@ -122,7 +184,13 @@ document.addEventListener("DOMContentLoaded", () => {
         letterStarted = true;
 
         showScene("letter");
-        window.showBirthdayLetter?.();
+
+        try {
+            window.showBirthdayLetter?.();
+        } catch (error) {
+            console.error("Birthday letter failed:", error);
+            letterStarted = false;
+        }
     });
 
     // --------------------------------
@@ -134,7 +202,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // --------------------------------
-    // Final screen
+    // Final scene
     // --------------------------------
 
     window.showFinalScene = () => {
