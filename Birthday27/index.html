@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#050509">
+    <meta name="theme-color" content="#030407">
 
     <title>For Jaidaa — June 3, 2027</title>
 
@@ -19,19 +19,30 @@
 
     <main id="universe">
 
+        <!-- HOME / COUNTDOWN -->
         <section id="home-section" class="scene active">
 
-            <div class="flower-container">
-                <canvas id="flower-canvas"></canvas>
-            </div>
-
-            <div class="home-content">
+            <!-- Top: name and decorations -->
+            <header class="name-header">
 
                 <p class="intro-text">
                     A LITTLE UNIVERSE IS WAITING FOR YOU...
                 </p>
 
-                <h1 id="jaidaa-name">JAIDAA</h1>
+                <div class="name-art-container">
+                    <canvas id="name-decoration-canvas"></canvas>
+                    <h1 id="jaidaa-name">JAIDAA</h1>
+                </div>
+
+            </header>
+
+            <!-- Middle: original detailed lily bouquet -->
+            <div class="flower-container">
+                <canvas id="flower-canvas"></canvas>
+            </div>
+
+            <!-- Bottom: countdown -->
+            <div class="home-footer">
 
                 <p class="birthday-subtitle">
                     SOMETHING SPECIAL IS COMING
@@ -76,8 +87,11 @@
                 </button>
 
             </div>
+
         </section>
 
+
+        <!-- BIRTHDAY REVEAL -->
         <section id="reveal-section" class="scene">
 
             <div id="ascii-burst"></div>
@@ -88,18 +102,19 @@
 
         </section>
 
+
+        <!-- PHOTO MEMORIES -->
         <section id="photos-section" class="scene">
 
             <div class="photo-container">
-
                 <div id="photo-display"></div>
-
                 <canvas id="photo-ascii-canvas"></canvas>
-
             </div>
 
         </section>
 
+
+        <!-- MEMORY CONSTELLATION -->
         <section id="memories-section" class="scene">
 
             <div class="memories-heading">
@@ -125,6 +140,8 @@
 
         </section>
 
+
+        <!-- PERSONAL LETTER -->
         <section id="letter-section" class="scene">
 
             <div class="letter-container">
@@ -142,6 +159,8 @@
 
         </section>
 
+
+        <!-- FINAL SCENE -->
         <section id="final-section" class="scene">
 
             <div id="final-butterflies"></div>
@@ -151,7 +170,6 @@
                 <h1>JAIDAA</h1>
 
                 <p>HAPPY 16TH BIRTHDAY</p>
-
                 <p>MADE WITH CARE</p>
                 <p>JUST FOR YOU</p>
 
@@ -162,6 +180,7 @@
         </section>
 
     </main>
+
 
     <!-- JavaScript -->
     <script src="js/flower.js"></script>
