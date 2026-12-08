@@ -1,9 +1,14 @@
 
 const Countdown = (() => {
-    const TARGET_DATE = new Date("2027-06-03T00:00:00+03:00").getTime();
+
+    const TARGET_DATE = new Date(
+        "2027-06-03T00:00:00+03:00"
+    ).getTime();
 
     let interval = null;
     let completed = false;
+
+    const IDS = ["days", "hours", "minutes", "seconds"];
 
     function getElements() {
         return {
@@ -14,43 +19,79 @@ const Countdown = (() => {
         };
     }
 
+    function updateAscii(element) {
+        if (
+            element &&
+            typeof window.renderAsciiText === "function"
+        ) {
+            window.renderAsciiText(
+                element,
+                element.textContent.trim(),
+                {
+                    step: 4,
+                    fontFamily: "Georgia, serif"
+                }
+            );
+        }
+    }
+
+    function setDisplay(days, hours, minutes, seconds) {
+        const elements = getElements();
+
+        const values = {
+            days: String(days).padStart(3, "0"),
+            hours: String(hours).padStart(2, "0"),
+            minutes: String(minutes).padStart(2, "0"),
+            seconds: String(seconds).padStart(2, "0")
+        };
+
+        IDS.forEach(id => {
+            const element = elements[id];
+
+            if (!element) return;
+
+            element.textContent = values[id];
+            updateAscii(element);
+        });
+    }
+
     function updateDisplay() {
         const remaining = TARGET_DATE - Date.now();
 
         if (remaining <= 0) {
+            setDisplay(0, 0, 0, 0);
             complete();
             return;
         }
 
-        const days = Math.floor(remaining / 86400000);
-        const hours = Math.floor((remaining % 86400000) / 3600000);
-        const minutes = Math.floor((remaining % 3600000) / 60000);
-        const seconds = Math.floor((remaining % 60000) / 1000);
+        const days = Math.floor(
+            remaining / 86400000
+        );
 
-        const elements = getElements();
+        const hours = Math.floor(
+            (remaining % 86400000) / 3600000
+        );
 
-        if (elements.days) {
-            elements.days.textContent = String(days).padStart(3, "0");
-        }
+        const minutes = Math.floor(
+            (remaining % 3600000) / 60000
+        );
 
-        if (elements.hours) {
-            elements.hours.textContent = String(hours).padStart(2, "0");
-        }
+        const seconds = Math.floor(
+            (remaining % 60000) / 1000
+        );
 
-        if (elements.minutes) {
-            elements.minutes.textContent = String(minutes).padStart(2, "0");
-        }
-
-        if (elements.seconds) {
-            elements.seconds.textContent = String(seconds).padStart(2, "0");
-        }
+        setDisplay(days, hours, minutes, seconds);
     }
 
     function complete() {
         if (completed) return;
 
         completed = true;
-        clearInterval(interval);
+
+        if (interval !== null) {
+            clearInterval(interval);
+            interval = null;
+        }
 
         const countdown = document.getElementById("countdown");
         const message = document.getElementById("countdown-message");
@@ -61,18 +102,25 @@ const Countdown = (() => {
 
         if (message) {
             message.textContent = "THE WAIT IS OVER.";
+            message.classList.add("visible");
         }
 
-        // Notify the main website that the birthday has arrived.
         window.dispatchEvent(
             new CustomEvent("birthday:started")
         );
     }
 
     function initialize() {
-        if (interval) clearInterval(interval);
+        destroy();
 
         completed = false;
+
+        const countdown = document.getElementById("countdown");
+
+        if (countdown) {
+            countdown.classList.remove("countdown-complete");
+        }
+
         updateDisplay();
 
         if (!completed) {
@@ -81,14 +129,17 @@ const Countdown = (() => {
     }
 
     function destroy() {
-        clearInterval(interval);
-        interval = null;
+        if (interval !== null) {
+            clearInterval(interval);
+            interval = null;
+        }
     }
 
     return {
         initialize,
         destroy
     };
+
 })();
 
 window.initializeCountdown = Countdown.initialize;
