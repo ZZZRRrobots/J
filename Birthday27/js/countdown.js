@@ -6,9 +6,7 @@
 ================================= */
 
 // June 3, 2027 — midnight in Egypt (UTC+3)
-const birthdayDate = new Date(
-    "2027-06-03T00:00:00+03:00"
-).getTime();
+const birthdayDate = Date.now() + 15000;
 
 let countdownInterval = null;
 
