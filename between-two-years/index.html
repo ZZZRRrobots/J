@@ -1,225 +1,167 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <meta name="theme-color" content="#020207">
-    <meta name="description"
-          content="Between Two Years — A little universe of wishes, light, and new beginnings.">
-
-    <title>Between Two Years ✨</title>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Montserrat:wght@300;400;500&display=swap"
-          rel="stylesheet">
-
-    <link rel="stylesheet" href="style.css">
-
-    <script src="js/main.js" defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#050509">
+  <meta name="description" content="A little journey between two years. Happy New Year 2027.">
+  <title>Between Two Years | 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
+  <main id="experience">
 
-    <!-- Main visual universe -->
-    <main id="experience">
+    <!-- Background layers -->
+    <canvas id="universe" aria-hidden="true"></canvas>
+    <canvas id="particles" aria-hidden="true"></canvas>
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <canvas id="butterflies" aria-hidden="true"></canvas>
 
-        <!-- Rendering layers -->
-        <canvas id="universe"></canvas>
-        <canvas id="scene"></canvas>
-        <canvas id="particles"></canvas>
+    <!-- Loading screen -->
+    <div id="loading-screen" class="loading-screen">
+      <div class="loading-content">
+        <div class="loading-star">✦</div>
+        <p class="loading-title">BETWEEN TWO YEARS</p>
+        <div class="loading-track">
+          <div id="loading-progress"></div>
+        </div>
+        <p class="loading-caption">Preparing something special...</p>
+      </div>
+    </div>
 
-        <!-- Cinematic atmosphere -->
-        <div id="atmosphere"></div>
-        <div id="vignette"></div>
-        <div id="film-grain"></div>
+    <!-- Scene 1: The Universe -->
+    <section id="scene-universe" class="story-scene active">
+      <div class="scene-content intro-content">
+        <p class="eyebrow">A LITTLE JOURNEY THROUGH TIME</p>
 
-        <!-- Scene 1: The Universe -->
-        <section class="scene active" id="scene-universe">
+        <h1 class="main-title">
+          Somewhere<br>
+          <span>between</span><br>
+          two years...
+        </h1>
 
-            <div class="scene-content">
-                <p class="eyebrow">
-                    A JOURNEY THROUGH TIME
-                </p>
+        <p class="intro-subtitle">
+          There is a moment worth celebrating.
+        </p>
 
-                <h1 class="main-title">
-                    Between Two Years
-                </h1>
+        <button id="enter-button" class="primary-button">
+          <span>ENTER THE NEW YEAR</span>
+          <span class="button-star">✦</span>
+        </button>
 
-                <p class="subtitle">
-                    Somewhere between 2026 and 2027...
-                </p>
+        <p class="scroll-hint">A journey awaits</p>
+      </div>
+    </section>
 
-                <button class="primary-button" id="enter-button">
-                    <span>Enter the new year</span>
-                    <span class="button-arrow">→</span>
-                </button>
-            </div>
+    <!-- Scene 2: The Journey -->
+    <section id="scene-journey" class="story-scene">
+      <div class="scene-content journey-content">
+        <p class="eyebrow">THE JOURNEY</p>
+        <h2 class="scene-title">Every ending<br>holds a beginning.</h2>
+        <p class="scene-description">
+          And somewhere in the universe, a new chapter is waiting.
+        </p>
+      </div>
+    </section>
 
-            <div class="scroll-indicator">
-                A LITTLE JOURNEY AWAITS
-            </div>
+    <!-- Scene 3: The Transformation -->
+    <section id="scene-transformation" class="story-scene">
+      <div class="scene-content transformation-content">
+        <p class="eyebrow">A MOMENT OF MAGIC</p>
+        <h2 class="scene-title">Beautiful things<br>take time to bloom.</h2>
+      </div>
+    </section>
 
-        </section>
+    <!-- Scene 4: The New Year -->
+    <section id="scene-new-year" class="story-scene">
+      <div class="scene-content new-year-content">
+        <p class="eyebrow">THE WAIT IS OVER</p>
+        <h2 class="year-title">2027</h2>
+        <p class="year-subtitle">A new chapter begins...</p>
+      </div>
+    </section>
 
-        <!-- Scene 2: The Journey -->
-        <section class="scene" id="scene-journey">
+    <!-- Scene 5: The Little Wish -->
+    <section id="scene-wish" class="story-scene">
+      <div class="scene-content wish-content">
+        <p class="eyebrow">A LITTLE WISH FOR YOU</p>
 
-            <div class="scene-content">
-                <p class="eyebrow">
-                    FOLLOW THE LIGHT
-                </p>
+        <h2 class="wish-title">
+          Happy New Year,<br>
+          <span>Jaidaa!</span> ✨
+        </h2>
 
-                <h2 class="scene-title">
-                    Every journey begins somewhere.
-                </h2>
-            </div>
-
-        </section>
-
-        <!-- Scene 3: The Transformation -->
-        <section class="scene" id="scene-transformation">
-
-            <div class="scene-content">
-                <p class="eyebrow">
-                    SOMETHING BEAUTIFUL IS BLOOMING
-                </p>
-
-                <h2 class="scene-title">
-                    Even the smallest moments
-                    can become something beautiful.
-                </h2>
-            </div>
-
-        </section>
-
-        <!-- Scene 4: 2027 -->
-        <section class="scene" id="scene-new-year">
-
-            <div class="scene-content">
-                <p class="eyebrow">
-                    A NEW BEGINNING
-                </p>
-
-                <h2 class="year-title">
-                    2027
-                </h2>
-
-                <p class="subtitle">
-                    A new chapter begins...
-                </p>
-            </div>
-
-        </section>
-
-        <!-- Scene 5: The Little Wish -->
-        <section class="scene" id="scene-wish">
-
-            <div class="scene-content wish-content">
-
-                <p class="eyebrow">
-                    A LITTLE WISH FOR YOU
-                </p>
-
-                <h2 class="wish-title">
-                    Happy New Year, Jaidaa!
-                    <span class="sparkle">✧</span>
-                </h2>
-
-                <div class="wish-message">
-                    <p>
-                        I hope 2027 brings you endless happiness,
-                        beautiful memories, unexpected adventures,
-                        and everything you've been wishing for.
-                    </p>
-
-                    <p>
-                        May this new chapter be filled with reasons
-                        to smile and moments worth remembering.
-                    </p>
-
-                    <p>
-                        You deserve a wonderful year.
-                        <span class="heart">♡</span>
-                    </p>
-                </div>
-
-            </div>
-
-        </section>
-
-        <!-- Scene 6: The Ending -->
-        <section class="scene" id="scene-ending">
-
-            <div class="scene-content">
-                <p class="eyebrow">
-                    UNTIL THE NEXT CHAPTER
-                </p>
-
-                <h2 class="ending-title">
-                    May your 2027 be as beautiful
-                    as the stars above.
-                </h2>
-
-                <p class="final-message">
-                    Happy New Year, Jaidaa!
-                    <span class="heart">♡</span>
-                </p>
-
-                <button class="replay-button" id="replay-button">
-                    EXPERIENCE AGAIN ↗
-                </button>
-            </div>
-
-        </section>
-
-        <!-- Shared interface -->
-        <div id="top-interface">
-
-            <div class="brand">
-                BETWEEN TWO YEARS
-            </div>
-
-            <button id="sound-toggle"
-                    class="icon-button"
-                    aria-label="Toggle sound"
-                    aria-pressed="false">
-                <span id="sound-icon">♪</span>
-            </button>
-
+        <div class="wish-divider">
+          <span>✦</span>
         </div>
 
-        <!-- Progress indicator -->
-        <nav id="progress" aria-label="Journey progress">
-            <span class="progress-dot active" data-scene="0"></span>
-            <span class="progress-line"></span>
-            <span class="progress-dot" data-scene="1"></span>
-            <span class="progress-line"></span>
-            <span class="progress-dot" data-scene="2"></span>
-            <span class="progress-line"></span>
-            <span class="progress-dot" data-scene="3"></span>
-            <span class="progress-line"></span>
-            <span class="progress-dot" data-scene="4"></span>
-            <span class="progress-line"></span>
-            <span class="progress-dot" data-scene="5"></span>
-        </nav>
+        <p class="wish-message">
+          I hope 2027 brings you endless happiness,
+          beautiful memories, unexpected adventures,
+          and everything you've been wishing for.
+        </p>
 
-        <!-- Loading screen -->
-        <div id="loading-screen">
-            <div class="loading-content">
-                <span class="loading-symbol">✧</span>
-                <p>Preparing your little universe...</p>
-                <div class="loading-bar">
-                    <span id="loading-progress"></span>
-                </div>
-            </div>
-        </div>
+        <p class="wish-message second-message">
+          May this new chapter be filled with reasons
+          to smile and moments worth remembering.
+        </p>
 
-    </main>
+        <p class="wish-signature">
+          You deserve a wonderful year. <span>♡</span>
+        </p>
+      </div>
+    </section>
 
+    <!-- Scene 6: The Ending -->
+    <section id="scene-ending" class="story-scene">
+      <div class="scene-content ending-content">
+        <div class="ending-star">✧</div>
+
+        <p class="ending-message">
+          May your 2027 be as beautiful<br>
+          as the stars above.
+        </p>
+
+        <h2 class="ending-title">
+          Happy New Year,<br>
+          Jaidaa!
+        </h2>
+
+        <p class="ending-heart">♡</p>
+
+        <button id="replay-button" class="replay-button">
+          <span>EXPERIENCE IT AGAIN</span>
+          <span>↻</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Scene progress -->
+    <nav class="progress-indicator" aria-label="Experience progress">
+      <span class="progress-dot active"></span>
+      <span class="progress-dot"></span>
+      <span class="progress-dot"></span>
+      <span class="progress-dot"></span>
+      <span class="progress-dot"></span>
+      <span class="progress-dot"></span>
+    </nav>
+
+    <!-- Sound control -->
+    <button id="sound-toggle" class="sound-toggle" aria-label="Toggle sound">
+      <span id="sound-icon">♪</span>
+    </button>
+
+  </main>
+
+  <script defer src="js/main.js"></script>
+  <script defer src="js/flower.js"></script>
+  <script defer src="js/butterflies.js"></script>
+  <script defer src="js/fireworks.js"></script>
 </body>
 </html>
