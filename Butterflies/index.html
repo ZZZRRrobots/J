@@ -1,0 +1,87 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Butterfly Universe</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #020207;
+    font-family: Arial, sans-serif;
+}
+
+canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.controls {
+    position: fixed;
+    z-index: 10;
+    left: 50%;
+    bottom: 35px;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 12px;
+}
+
+button {
+    padding: 13px 25px;
+    border: 1px solid rgba(210, 180, 255, 0.4);
+    border-radius: 30px;
+    background: rgba(18, 12, 35, 0.8);
+    color: white;
+    font-size: 13px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    backdrop-filter: blur(12px);
+    transition: 0.3s;
+}
+
+button:hover {
+    background: rgba(95, 55, 145, 0.8);
+    border-color: white;
+    box-shadow: 0 0 25px rgba(170, 120, 255, 0.5);
+}
+
+#title {
+    position: fixed;
+    top: 35px;
+    width: 100%;
+    text-align: center;
+    color: rgba(230, 215, 255, 0.8);
+    font-size: 11px;
+    letter-spacing: 7px;
+    pointer-events: none;
+}
+</style>
+</head>
+
+<body>
+
+<div id="title">THE BUTTERFLY UNIVERSE</div>
+
+<canvas id="universe"></canvas>
+
+<div class="controls">
+    <button id="start">RELEASE BUTTERFLIES</button>
+    <button id="reset">RESET</button>
+</div>
+
+<script src="butterflies.js"></script>
+
+</body>
+</html>
