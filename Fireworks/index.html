@@ -1,0 +1,86 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>New Year Fireworks</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #020207;
+    font-family: Arial, sans-serif;
+}
+
+canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.title {
+    position: fixed;
+    top: 45px;
+    width: 100%;
+    text-align: center;
+    color: rgba(255, 231, 190, 0.85);
+    font-size: 12px;
+    letter-spacing: 9px;
+    pointer-events: none;
+}
+
+.controls {
+    position: fixed;
+    bottom: 38px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5;
+}
+
+button {
+    padding: 15px 32px;
+    border: 1px solid rgba(255, 211, 139, 0.55);
+    border-radius: 40px;
+    background: rgba(35, 24, 12, 0.75);
+    color: #ffe5b5;
+    font-size: 12px;
+    letter-spacing: 3px;
+    cursor: pointer;
+    backdrop-filter: blur(12px);
+    transition: 0.3s;
+    white-space: nowrap;
+}
+
+button:hover {
+    background: rgba(120, 78, 29, 0.7);
+    box-shadow: 0 0 30px rgba(255, 190, 90, 0.35);
+    border-color: #fff0cc;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="title">A NIGHT OF MAGIC</div>
+
+<canvas id="fireworks"></canvas>
+
+<div class="controls">
+    <button id="launch">LAUNCH FIREWORKS</button>
+</div>
+
+<script src="fireworks.js"></script>
+
+</body>
+</html>
