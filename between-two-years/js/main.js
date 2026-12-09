@@ -8,14 +8,14 @@
     ========================================= */
 
     const CONFIG = {
-        maxPixelRatio: 2,
+        maxPixelRatio: 1.75,
 
         universe: {
             desktopParticles: 190,
             mobileParticles: 105,
             starCount: 170,
-            particleSpeed: 0.16,
-            backgroundCharacters: "01アイウエオカキクケコサシスセソ✦.:*+"
+            backgroundCharacters:
+                "01アイウエオカキクケコサシスセソ✦.:*+"
         },
 
         scenes: {
@@ -27,20 +27,21 @@
         }
     };
 
-    const $ = (selector) => document.querySelector(selector);
+    const $ = selector => document.querySelector(selector);
 
     const experience = $("#experience");
 
     const universeCanvas = $("#universe");
-    const sceneCanvas = $("#scene");
     const particlesCanvas = $("#particles");
+    const sceneCanvas = $("#scene");
 
-    const universeCtx = universeCanvas.getContext("2d");
-    const particlesCtx = particlesCanvas.getContext("2d");
+    const universeCtx = universeCanvas?.getContext("2d");
+    const particlesCtx = particlesCanvas?.getContext("2d");
 
     const enterButton = $("#enter-button");
     const replayButton = $("#replay-button");
     const soundButton = $("#sound-toggle");
+    const soundIcon = $("#sound-icon");
 
     const loadingScreen = $("#loading-screen");
     const loadingProgress = $("#loading-progress");
@@ -54,10 +55,20 @@
         $("#scene-ending")
     ];
 
-    const progressDots = document.querySelectorAll(".progress-dot");
+    const progressDots =
+        document.querySelectorAll(".progress-dot");
 
-    if (!experience || !universeCtx || !particlesCtx) {
-        console.error("BETWEEN TWO YEARS: Required elements are missing.");
+    if (
+        !experience ||
+        !universeCanvas ||
+        !particlesCanvas ||
+        !universeCtx ||
+        !particlesCtx ||
+        sceneElements.some(scene => !scene)
+    ) {
+        console.error(
+            "BETWEEN TWO YEARS: Required HTML elements are missing."
+        );
         return;
     }
 
@@ -67,6 +78,7 @@
 
     const state = {
         initialized: false,
+        started: false,
         running: false,
         currentScene: 0,
         soundEnabled: false,
@@ -121,7 +133,7 @@
 
         state.pixelRatio = Math.min(
             window.devicePixelRatio || 1,
-            CONFIG.maxPixelRatio
+            isMobile() ? 1.5 : CONFIG.maxPixelRatio
         );
 
         resizeCanvas(universeCanvas, universeCtx);
@@ -144,7 +156,11 @@
     function createStars() {
         state.stars = [];
 
-        for (let i = 0; i < CONFIG.universe.starCount; i++) {
+        for (
+            let i = 0;
+            i < CONFIG.universe.starCount;
+            i++
+        ) {
             state.stars.push({
                 x: Math.random() * state.width,
                 y: Math.random() * state.height,
@@ -190,7 +206,8 @@
             if (star.size > 1.3) {
                 universeCtx.beginPath();
 
-                universeCtx.fillStyle = `rgba(243, 223, 183, ${opacity * 0.12})`;
+                universeCtx.fillStyle =
+                    `rgba(243, 223, 183, ${opacity * 0.12})`;
 
                 universeCtx.arc(
                     star.x,
@@ -222,8 +239,12 @@
     }
 
     function createParticle(initial = false) {
+        const characters =
+            CONFIG.universe.backgroundCharacters;
+
         return {
             x: random(0, state.width),
+
             y: initial
                 ? random(0, state.height)
                 : state.height + random(5, 80),
@@ -238,11 +259,8 @@
             rotation: random(-0.3, 0.3),
             rotationSpeed: random(-0.0005, 0.0005),
 
-            character: CONFIG.universe.backgroundCharacters[
-                Math.floor(
-                    Math.random() *
-                    CONFIG.universe.backgroundCharacters.length
-                )
+            character: characters[
+                Math.floor(Math.random() * characters.length)
             ],
 
             gold: Math.random() > 0.5,
@@ -260,7 +278,8 @@
             particle.y -= particle.speed * multiplier;
             particle.x += particle.drift * multiplier;
 
-            particle.rotation += particle.rotationSpeed * multiplier;
+            particle.rotation +=
+                particle.rotationSpeed * multiplier;
 
             if (particle.y < -30) {
                 state.particles[i] = createParticle();
@@ -326,11 +345,15 @@
                 (i * 137.5 + time * 4) % state.width;
 
             const y =
-                (i * 83.7 + Math.sin(time + i) * 30)
-                % state.height;
+                (
+                    i * 83.7 +
+                    Math.sin(time + i) * 30 +
+                    state.height
+                ) % state.height;
 
             const opacity =
-                0.12 + (Math.sin(time * 0.8 + i) + 1) * 0.1;
+                0.12 +
+                (Math.sin(time * 0.8 + i) + 1) * 0.1;
 
             particlesCtx.beginPath();
 
@@ -354,7 +377,7 @@
     ========================================= */
 
     function render(timestamp) {
-        if (!state.running) return;
+        if (!state.running || document.hidden) return;
 
         if (!state.lastFrame) {
             state.lastFrame = timestamp;
@@ -421,8 +444,18 @@
 
         state.modules.set(name, module);
 
-        if (state.initialized && typeof module.init === "function") {
-            module.init(api);
+        if (
+            state.initialized &&
+            typeof module.init === "function"
+        ) {
+            try {
+                module.init(api);
+            } catch (error) {
+                console.error(
+                    `Could not initialize ${name}:`,
+                    error
+                );
+            }
         }
 
         console.log(`Module registered: ${name}`);
@@ -431,7 +464,10 @@
     function callModule(name, method, ...args) {
         const module = state.modules.get(name);
 
-        if (module && typeof module[method] === "function") {
+        if (
+            module &&
+            typeof module[method] === "function"
+        ) {
             try {
                 return module[method](...args);
             } catch (error) {
@@ -474,7 +510,11 @@
     }
 
     function showScene(index) {
-        index = clamp(index, 0, sceneElements.length - 1);
+        index = clamp(
+            index,
+            0,
+            sceneElements.length - 1
+        );
 
         const previousScene = state.currentScene;
 
@@ -549,7 +589,10 @@
 
         if (!sceneActions) return;
 
-        for (const [moduleName, method] of Object.entries(sceneActions)) {
+        for (
+            const [moduleName, method]
+            of Object.entries(sceneActions)
+        ) {
             callModule(moduleName, method, scene);
         }
 
@@ -570,32 +613,49 @@
         }
     }
 
+    function getSceneDuration(index) {
+        const durations = {
+            1: CONFIG.scenes.journey,
+            2: CONFIG.scenes.transformation,
+            3: CONFIG.scenes.newYear,
+            4: CONFIG.scenes.wish,
+            5: CONFIG.scenes.ending
+        };
+
+        const duration = durations[index] || 0;
+
+        return reducedMotion
+            ? duration * 0.65
+            : duration;
+    }
+
     function scheduleScene(index) {
         clearSceneTimer();
 
-        if (!state.running || index >= sceneNames.length - 1) {
+        if (!state.started || index >= sceneNames.length) {
             return;
         }
 
-        const durations = [
-            0,
-            CONFIG.scenes.journey,
-            CONFIG.scenes.transformation,
-            CONFIG.scenes.newYear,
-            CONFIG.scenes.wish
-        ];
+        const duration = getSceneDuration(index);
 
-        const duration = reducedMotion
-            ? durations[index + 1] * 0.65
-            : durations[index + 1];
+        if (!duration) return;
 
         state.sceneTimer = setTimeout(() => {
+            state.sceneTimer = null;
+
+            if (!state.started) return;
+
+            if (index === sceneNames.length - 1) {
+                dispatch("complete");
+                return;
+            }
+
             advanceScene();
         }, duration);
     }
 
     function advanceScene() {
-        if (!state.running) return;
+        if (!state.started) return;
 
         const next = state.currentScene + 1;
 
@@ -605,10 +665,7 @@
         }
 
         showScene(next);
-
-        if (next < sceneNames.length - 1) {
-            scheduleScene(next);
-        }
+        scheduleScene(next);
     }
 
     /* =========================================
@@ -616,14 +673,18 @@
     ========================================= */
 
     function startExperience() {
-        if (state.currentScene !== 0 || state.running) return;
+        if (state.currentScene !== 0 || state.started) {
+            return;
+        }
 
         clearSceneTimer();
+
+        state.started = true;
+        state.elapsed = 0;
 
         startRendering();
 
         showScene(1);
-
         scheduleScene(1);
 
         dispatch("start");
@@ -635,15 +696,15 @@
 
     function replayExperience() {
         clearSceneTimer();
-
         stopRendering();
+
+        state.started = false;
+        state.elapsed = 0;
+        state.currentScene = 0;
 
         for (const name of state.modules.keys()) {
             callModule(name, "reset");
         }
-
-        state.elapsed = 0;
-        state.currentScene = 0;
 
         universeCtx.clearRect(
             0,
@@ -679,8 +740,10 @@
             String(state.soundEnabled)
         );
 
-        $("#sound-icon").textContent =
-            state.soundEnabled ? "♫" : "♪";
+        if (soundIcon) {
+            soundIcon.textContent =
+                state.soundEnabled ? "♫" : "♪";
+        }
 
         dispatch("soundchange", {
             enabled: state.soundEnabled
@@ -688,30 +751,38 @@
     }
 
     /* =========================================
-       LOADING
+       LOADING SCREEN
     ========================================= */
 
     function hideLoadingScreen() {
         if (!loadingScreen) return;
 
-        loadingProgress.style.width = "100%";
+        if (loadingProgress) {
+            loadingProgress.style.width = "100%";
+        }
 
         setTimeout(() => {
-            loadingScreen.classList.remove("visible");
+            loadingScreen.classList.add("hidden");
         }, 350);
     }
 
+    /* =========================================
+       MODULE INITIALIZATION
+    ========================================= */
+
     function initializeModules() {
         for (const [name, module] of state.modules) {
-            if (typeof module.init === "function") {
-                try {
-                    module.init(api);
-                } catch (error) {
-                    console.error(
-                        `Could not initialize ${name}:`,
-                        error
-                    );
-                }
+            if (typeof module.init !== "function") {
+                continue;
+            }
+
+            try {
+                module.init(api);
+            } catch (error) {
+                console.error(
+                    `Could not initialize ${name}:`,
+                    error
+                );
             }
         }
     }
@@ -728,6 +799,7 @@
                 currentScene: sceneNames[state.currentScene],
                 index: state.currentScene,
                 running: state.running,
+                started: state.started,
                 soundEnabled: state.soundEnabled
             };
         },
@@ -751,13 +823,10 @@
         },
 
         register: registerModule,
-
         dispatch,
-
         showScene,
 
         start: startExperience,
-
         replay: replayExperience
     };
 
@@ -767,17 +836,17 @@
        EVENT LISTENERS
     ========================================= */
 
-    enterButton.addEventListener(
+    enterButton?.addEventListener(
         "click",
         startExperience
     );
 
-    replayButton.addEventListener(
+    replayButton?.addEventListener(
         "click",
         replayExperience
     );
 
-    soundButton.addEventListener(
+    soundButton?.addEventListener(
         "click",
         toggleSound
     );
@@ -794,10 +863,10 @@
             if (document.hidden) {
                 stopRendering();
                 clearSceneTimer();
-            } else if (
-                state.currentScene > 0 &&
-                state.currentScene < sceneNames.length - 1
-            ) {
+                return;
+            }
+
+            if (state.started) {
                 startRendering();
                 scheduleScene(state.currentScene);
             }
