@@ -1,0 +1,843 @@
+
+/* =========================================
+   BETWEEN TWO YEARS
+   Global visual identity
+========================================= */
+
+:root {
+    --black: #020207;
+    --deep-black: #010104;
+
+    --gold: #d8b879;
+    --champagne: #f3dfb7;
+    --warm-white: #fffaf0;
+    --ivory: #f5eee2;
+
+    --muted: rgba(243, 223, 183, 0.58);
+
+    --font-display: "Cormorant Garamond", Georgia, serif;
+    --font-interface: "Montserrat", Arial, sans-serif;
+
+    --transition: 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* =========================================
+   RESET
+========================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--black);
+}
+
+body {
+    color: var(--warm-white);
+    font-family: var(--font-interface);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+button {
+    font: inherit;
+}
+
+button:focus-visible {
+    outline: 1px solid var(--champagne);
+    outline-offset: 5px;
+}
+
+/* =========================================
+   MAIN EXPERIENCE
+========================================= */
+
+#experience {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 100svh;
+    overflow: hidden;
+    isolation: isolate;
+    background:
+        radial-gradient(
+            ellipse at 50% 45%,
+            rgba(35, 27, 38, 0.16),
+            transparent 65%
+        ),
+        var(--black);
+}
+
+/* =========================================
+   RENDERING CANVASES
+========================================= */
+
+#universe,
+#scene,
+#particles {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+#universe {
+    z-index: 0;
+}
+
+#scene {
+    z-index: 1;
+}
+
+#particles {
+    z-index: 2;
+}
+
+/* =========================================
+   ATMOSPHERE
+========================================= */
+
+#atmosphere {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+
+    background:
+        radial-gradient(
+            ellipse at 50% 48%,
+            transparent 25%,
+            rgba(2, 2, 7, 0.22) 72%,
+            rgba(2, 2, 7, 0.72) 100%
+        );
+
+    opacity: 0.85;
+}
+
+#vignette {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+
+    background:
+        radial-gradient(
+            ellipse at center,
+            transparent 42%,
+            rgba(0, 0, 0, 0.38) 100%
+        );
+}
+
+#film-grain {
+    position: absolute;
+    inset: -50%;
+    z-index: 5;
+    pointer-events: none;
+
+    opacity: 0.035;
+
+    background-image: url(
+        "data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E"
+    );
+
+    animation: grain-drift 0.3s steps(2) infinite;
+}
+
+@keyframes grain-drift {
+    0% {
+        transform: translate(0, 0);
+    }
+
+    25% {
+        transform: translate(1%, -1%);
+    }
+
+    50% {
+        transform: translate(-1%, 1%);
+    }
+
+    75% {
+        transform: translate(1%, 1%);
+    }
+
+    100% {
+        transform: translate(-1%, -1%);
+    }
+}
+
+/* =========================================
+   SCENES
+========================================= */
+
+.scene {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 90px 24px;
+
+    text-align: center;
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transition:
+        opacity var(--transition),
+        visibility var(--transition);
+}
+
+.scene.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.scene-content {
+    position: relative;
+    z-index: 2;
+
+    width: min(900px, 100%);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 25px;
+
+    transform: translateY(22px) scale(0.985);
+
+    transition:
+        transform 1.6s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 1.3s ease;
+
+    opacity: 0;
+}
+
+.scene.active .scene-content {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+}
+
+/* =========================================
+   TYPOGRAPHY
+========================================= */
+
+.eyebrow {
+    font-family: var(--font-interface);
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 7px;
+    line-height: 1.8;
+
+    color: var(--muted);
+    text-transform: uppercase;
+}
+
+.main-title,
+.scene-title,
+.year-title,
+.wish-title,
+.ending-title {
+    font-family: var(--font-display);
+    font-weight: 300;
+    line-height: 1.08;
+
+    text-wrap: balance;
+}
+
+.main-title {
+    font-size: clamp(48px, 8.5vw, 112px);
+    letter-spacing: -2px;
+
+    color: var(--warm-white);
+
+    text-shadow:
+        0 0 20px rgba(243, 223, 183, 0.12),
+        0 0 75px rgba(216, 184, 121, 0.12);
+}
+
+.subtitle {
+    font-family: var(--font-display);
+    font-size: clamp(17px, 2.3vw, 25px);
+    font-weight: 300;
+    letter-spacing: 1.5px;
+
+    color: rgba(255, 250, 240, 0.65);
+}
+
+.scene-title {
+    max-width: 760px;
+    font-size: clamp(34px, 5.5vw, 66px);
+    color: var(--ivory);
+}
+
+.year-title {
+    font-size: clamp(110px, 24vw, 270px);
+    letter-spacing: 7px;
+
+    color: var(--champagne);
+
+    text-shadow:
+        0 0 18px rgba(243, 223, 183, 0.3),
+        0 0 60px rgba(216, 184, 121, 0.28),
+        0 0 130px rgba(216, 184, 121, 0.16);
+}
+
+/* =========================================
+   PRIMARY BUTTON
+========================================= */
+
+.primary-button {
+    position: relative;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+
+    min-width: 220px;
+    margin-top: 30px;
+    padding: 17px 27px;
+
+    border: 1px solid rgba(243, 223, 183, 0.45);
+    border-radius: 50px;
+
+    background: rgba(20, 17, 16, 0.42);
+
+    color: var(--champagne);
+
+    font-family: var(--font-interface);
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 2.5px;
+
+    cursor: pointer;
+    overflow: hidden;
+
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+
+    transition:
+        background 0.5s ease,
+        border-color 0.5s ease,
+        box-shadow 0.5s ease,
+        transform 0.5s ease;
+}
+
+.primary-button::before {
+    content: "";
+
+    position: absolute;
+    inset: 0;
+
+    background: linear-gradient(
+        110deg,
+        transparent 20%,
+        rgba(255, 255, 255, 0.09) 50%,
+        transparent 80%
+    );
+
+    transform: translateX(-110%);
+    transition: transform 0.8s ease;
+}
+
+.primary-button:hover {
+    background: rgba(120, 91, 49, 0.2);
+    border-color: var(--champagne);
+
+    box-shadow:
+        0 0 25px rgba(216, 184, 121, 0.14),
+        0 0 65px rgba(216, 184, 121, 0.08);
+
+    transform: translateY(-3px);
+}
+
+.primary-button:hover::before {
+    transform: translateX(110%);
+}
+
+.primary-button span {
+    position: relative;
+    z-index: 1;
+}
+
+.button-arrow {
+    font-size: 16px;
+    transition: transform 0.4s ease;
+}
+
+.primary-button:hover .button-arrow {
+    transform: translateX(5px);
+}
+
+/* =========================================
+   WISH SCENE
+========================================= */
+
+.wish-content {
+    max-width: 760px;
+    gap: 26px;
+}
+
+.wish-title {
+    font-size: clamp(42px, 7vw, 82px);
+    color: var(--warm-white);
+}
+
+.sparkle {
+    display: inline-block;
+    color: var(--champagne);
+    font-size: 0.65em;
+
+    animation: sparkle 3s ease-in-out infinite;
+}
+
+.wish-message {
+    max-width: 650px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+
+    margin-top: 8px;
+
+    font-family: var(--font-display);
+    font-size: clamp(18px, 2.2vw, 24px);
+    font-weight: 300;
+    line-height: 1.7;
+
+    color: rgba(255, 250, 240, 0.79);
+}
+
+.wish-message p {
+    text-wrap: balance;
+}
+
+.heart {
+    display: inline-block;
+    color: var(--champagne);
+    font-size: 1.2em;
+}
+
+@keyframes sparkle {
+    0%, 100% {
+        opacity: 0.65;
+        transform: scale(0.9) rotate(-8deg);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1.15) rotate(8deg);
+    }
+}
+
+/* =========================================
+   ENDING SCENE
+========================================= */
+
+.ending-title {
+    max-width: 780px;
+    font-size: clamp(38px, 6vw, 76px);
+    color: var(--warm-white);
+}
+
+.final-message {
+    margin-top: 12px;
+
+    font-family: var(--font-display);
+    font-size: clamp(22px, 3vw, 32px);
+    font-weight: 300;
+    letter-spacing: 1px;
+
+    color: var(--champagne);
+}
+
+.replay-button {
+    margin-top: 35px;
+    padding: 12px 22px;
+
+    border: 1px solid rgba(243, 223, 183, 0.3);
+    border-radius: 30px;
+
+    background: transparent;
+
+    color: var(--muted);
+
+    font-family: var(--font-interface);
+    font-size: 9px;
+    letter-spacing: 3px;
+
+    cursor: pointer;
+
+    transition:
+        color 0.4s ease,
+        border-color 0.4s ease,
+        box-shadow 0.4s ease;
+}
+
+.replay-button:hover {
+    color: var(--champagne);
+    border-color: var(--champagne);
+
+    box-shadow: 0 0 25px rgba(216, 184, 121, 0.12);
+}
+
+/* =========================================
+   TOP INTERFACE
+========================================= */
+
+#top-interface {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+
+    z-index: 12;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 30px 38px;
+
+    pointer-events: none;
+}
+
+.brand {
+    color: rgba(243, 223, 183, 0.57);
+
+    font-size: 9px;
+    font-weight: 400;
+    letter-spacing: 4px;
+}
+
+.icon-button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 38px;
+    height: 38px;
+
+    border: 1px solid rgba(243, 223, 183, 0.2);
+    border-radius: 50%;
+
+    background: rgba(10, 9, 12, 0.3);
+
+    color: var(--champagne);
+    font-size: 19px;
+
+    cursor: pointer;
+    pointer-events: auto;
+
+    transition:
+        background 0.4s ease,
+        border-color 0.4s ease,
+        box-shadow 0.4s ease;
+}
+
+.icon-button:hover {
+    background: rgba(216, 184, 121, 0.12);
+    border-color: rgba(243, 223, 183, 0.65);
+
+    box-shadow: 0 0 20px rgba(216, 184, 121, 0.12);
+}
+
+/* =========================================
+   PROGRESS INDICATOR
+========================================= */
+
+#progress {
+    position: absolute;
+    bottom: 35px;
+    left: 50%;
+    z-index: 12;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    transform: translateX(-50%);
+
+    pointer-events: none;
+}
+
+.progress-dot {
+    width: 5px;
+    height: 5px;
+
+    border-radius: 50%;
+
+    background: rgba(243, 223, 183, 0.22);
+
+    transition:
+        background 0.8s ease,
+        box-shadow 0.8s ease,
+        transform 0.8s ease;
+}
+
+.progress-dot.active {
+    background: var(--champagne);
+
+    box-shadow:
+        0 0 8px rgba(243, 223, 183, 0.8),
+        0 0 18px rgba(216, 184, 121, 0.5);
+
+    transform: scale(1.45);
+}
+
+.progress-line {
+    width: 19px;
+    height: 1px;
+
+    background: rgba(243, 223, 183, 0.15);
+}
+
+/* =========================================
+   SCROLL INDICATOR
+========================================= */
+
+.scroll-indicator {
+    position: absolute;
+    bottom: 90px;
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    color: rgba(243, 223, 183, 0.35);
+
+    font-size: 8px;
+    letter-spacing: 4px;
+
+    white-space: nowrap;
+
+    animation: gentle-pulse 3s ease-in-out infinite;
+}
+
+@keyframes gentle-pulse {
+    0%, 100% {
+        opacity: 0.35;
+    }
+
+    50% {
+        opacity: 0.8;
+    }
+}
+
+/* =========================================
+   LOADING SCREEN
+========================================= */
+
+#loading-screen {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background: var(--deep-black);
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transition:
+        opacity 1s ease,
+        visibility 1s ease;
+}
+
+#loading-screen.visible {
+    opacity: 1;
+    visibility: visible;
+}
+
+.loading-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+}
+
+.loading-symbol {
+    color: var(--champagne);
+    font-size: 34px;
+
+    animation: loading-rotate 4s linear infinite;
+}
+
+.loading-content p {
+    color: var(--muted);
+
+    font-size: 9px;
+    letter-spacing: 3px;
+}
+
+.loading-bar {
+    width: 170px;
+    height: 1px;
+
+    overflow: hidden;
+    background: rgba(243, 223, 183, 0.13);
+}
+
+.loading-bar span {
+    display: block;
+    width: 0%;
+    height: 100%;
+
+    background: var(--champagne);
+    box-shadow: 0 0 12px var(--gold);
+
+    transition: width 0.3s ease;
+}
+
+@keyframes loading-rotate {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* =========================================
+   RESPONSIVE: TABLETS
+========================================= */
+
+@media (max-width: 768px) {
+
+    #top-interface {
+        padding: 23px 22px;
+    }
+
+    .brand {
+        font-size: 8px;
+        letter-spacing: 3px;
+    }
+
+    .scene {
+        padding: 90px 25px;
+    }
+
+    .eyebrow {
+        font-size: 8px;
+        letter-spacing: 4px;
+    }
+
+    .main-title {
+        letter-spacing: -1px;
+    }
+
+    .wish-message {
+        gap: 14px;
+        line-height: 1.55;
+    }
+
+    #progress {
+        bottom: 27px;
+        gap: 8px;
+    }
+
+    .progress-line {
+        width: 13px;
+    }
+
+    .scroll-indicator {
+        bottom: 76px;
+        font-size: 7px;
+        letter-spacing: 3px;
+    }
+}
+
+/* =========================================
+   RESPONSIVE: SMALL PHONES
+========================================= */
+
+@media (max-width: 420px) {
+
+    #top-interface {
+        padding: 19px 17px;
+    }
+
+    .brand {
+        font-size: 7px;
+        letter-spacing: 2.5px;
+    }
+
+    .icon-button {
+        width: 34px;
+        height: 34px;
+    }
+
+    .scene {
+        padding: 75px 19px;
+    }
+
+    .scene-content {
+        gap: 20px;
+    }
+
+    .main-title {
+        font-size: clamp(43px, 12vw, 62px);
+    }
+
+    .subtitle {
+        font-size: 17px;
+    }
+
+    .primary-button {
+        min-width: 205px;
+        padding: 15px 22px;
+        font-size: 9px;
+    }
+
+    .wish-title {
+        font-size: 43px;
+    }
+
+    .wish-message {
+        font-size: 18px;
+        gap: 12px;
+    }
+
+    .ending-title {
+        font-size: 39px;
+    }
+
+    .progress-line {
+        width: 10px;
+    }
+
+    #progress {
+        gap: 7px;
+    }
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
