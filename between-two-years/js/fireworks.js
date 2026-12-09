@@ -18,7 +18,6 @@
   });
 
   // The flower module may have already created the WebGL2 context.
-  // getContext returns that same context when its attributes are compatible.
   if (!gl) {
     console.warn("BTY Fireworks: WebGL2 unavailable.");
     return;
@@ -35,10 +34,8 @@
 
     void main() {
       vec2 clip = (a_position / u_resolution) * 2.0 - 1.0;
-
       gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
       gl_PointSize = a_size;
-
       v_color = a_color;
     }
   `;
@@ -113,6 +110,8 @@
   let positions = new Float32Array(0);
   let colors = new Float32Array(0);
   let sizes = new Float32Array(0);
+
+  let pointCount = 0;
 
   const random = (min, max) =>
     Math.random() * (max - min) + min;
@@ -198,8 +197,14 @@
       mobile() ? CONFIG.mobileDPR : CONFIG.desktopDPR
     );
 
-    // Do not resize the shared canvas here.
-    // flower.js owns its backing resolution.
+    // flower.js owns the shared canvas resolution.
+  }
+
+  function clear() {
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
   }
 
   function createRocket() {
@@ -221,6 +226,7 @@
 
   function createParticle(x, y, color, options = {}) {
     const angle = random(0, Math.PI * 2);
+
     const speed = random(
       options.minSpeed || 1.1,
       options.maxSpeed || 5.2
@@ -356,8 +362,6 @@
     sizes[index] = size;
   }
 
-  let pointCount = 0;
-
   function prepareBuffers() {
     const maximum = particles.length +
       rockets.length * 15 + 4;
@@ -472,15 +476,16 @@
 
   function revealYear() {
     if (revealed) return;
+
     revealed = true;
 
     if (controller && typeof controller.dispatch === "function") {
       controller.dispatch("year-reveal");
+    } else {
+      window.dispatchEvent(
+        new CustomEvent("bty:year-reveal")
+      );
     }
-
-    window.dispatchEvent(
-      new CustomEvent("bty:year-reveal")
-    );
   }
 
   function render(time) {
@@ -521,8 +526,10 @@
     if (elapsed > 400 && elapsed < 2400) {
       const interval = mobile() ? 850 : 650;
 
-      if (Math.floor(elapsed / interval) !==
-          Math.floor((elapsed - delta) / interval)) {
+      if (
+        Math.floor(elapsed / interval) !==
+        Math.floor((elapsed - delta) / interval)
+      ) {
         launchRocket();
       }
     }
@@ -581,14 +588,16 @@
     particles = [];
     rockets = [];
 
-    // Do not clear the shared canvas here:
-    // the flower module may be using it.
+    // Keep the canvas untouched while another module may use it.
   }
 
   function reset() {
     stop();
+
     revealed = false;
     elapsed = 0;
+
+    clear();
   }
 
   function init(api) {
@@ -633,6 +642,7 @@
     start,
     stop,
     reset,
+    clear,
     destroy,
 
     getState() {
