@@ -22,14 +22,32 @@
         started: false,
         soundEnabled: false,
 
+        getCanvas(id) {
+            return document.getElementById(id);
+        },
+
+        getDimensions() {
+            return {
+                width: window.innerWidth,
+                height: window.innerHeight,
+                pixelRatio: Math.min(
+                    window.devicePixelRatio || 1,
+                    2
+                )
+            };
+        },
+
         register(name, module) {
             modules[name] = module;
 
             if (typeof module.init === 'function') {
-                module.init(controller);
+                try {
+                    module.init(controller);
+                    console.log(`BTY: ${name} module registered.`);
+                } catch (error) {
+                    console.error(`BTY: ${name} initialization failed:`, error);
+                }
             }
-
-            console.log(`BTY: ${name} module registered.`);
         },
 
         dispatch(name, detail = {}) {
@@ -365,17 +383,6 @@
 
         controller.started = false;
         controller.soundEnabled = false;
-        getCanvas(id) {
-    return document.getElementById(id);
-},
-
-getDimensions() {
-    return {
-        width: window.innerWidth,
-        height: window.innerHeight,
-        pixelRatio: Math.min(window.devicePixelRatio || 1, 2)
-    };
-},
 
         document.body.classList.remove('experience-started');
 
@@ -392,6 +399,7 @@ getDimensions() {
         setScene('universe');
 
         drawUniverse(0);
+        startUniverse();
     }
 
     /* =========================================
@@ -453,10 +461,8 @@ getDimensions() {
         resize();
         bindControls();
 
-        // Keep the intro visible.
         setScene('universe');
 
-        // Hide the loading overlay, not the intro.
         const loadingScreen = document.getElementById('loading-screen');
 
         if (loadingScreen) {
@@ -465,8 +471,6 @@ getDimensions() {
             });
         }
 
-        // Start the background only.
-        // The actual experience waits for the button.
         startUniverse();
 
         console.log('BETWEEN TWO YEARS initialized.');
