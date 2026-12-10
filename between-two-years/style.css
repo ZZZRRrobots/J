@@ -39,7 +39,12 @@ button {
   overflow: hidden;
   isolation: isolate;
   background:
-    radial-gradient(ellipse at 50% 50%, #10101c 0%, #080810 45%, #030306 100%);
+    radial-gradient(
+      ellipse at 50% 50%,
+      #10101c 0%,
+      #080810 45%,
+      #030306 100%
+    );
 }
 
 /* Background and effect canvases */
@@ -69,6 +74,12 @@ button {
 #scene {
   z-index: 2;
   opacity: 1;
+  transition: transform 1.5s ease;
+}
+
+/* Lower the flower during its blooming scene. */
+body[data-scene="transformation"] #scene {
+  transform: translateY(8vh);
 }
 
 #butterflies {
@@ -99,15 +110,15 @@ button {
     visibility 1.5s ease;
 }
 
-
 .story-scene.active {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
 }
 
-
 .scene-content {
+  position: relative;
+  z-index: 6;
   width: min(100%, 760px);
   margin: auto;
   transform: translateY(16px);
@@ -230,15 +241,17 @@ button {
 /* Transformation */
 
 .transformation-content {
+  position: relative;
+  z-index: 6;
   align-self: flex-start;
-  margin-top: 13vh;
+  margin-top: 10vh;
 }
 
 /* New Year */
 
 .new-year-content {
   position: relative;
-  z-index: 5;
+  z-index: 6;
 }
 
 .year-title {
@@ -267,6 +280,8 @@ button {
 /* Little wish */
 
 .wish-content {
+  position: relative;
+  z-index: 6;
   max-width: 570px;
 }
 
@@ -544,6 +559,10 @@ button:focus-visible {
 
   .transformation-content {
     margin-top: 10vh;
+  }
+
+  body[data-scene="transformation"] #scene {
+    transform: translateY(6vh);
   }
 
   .wish-divider {
