@@ -78,9 +78,6 @@ button {
 }
 
 /* Lower the flower during its blooming scene. */
-body[data-scene="transformation"] #scene {
-  transform: translateY(8vh);
-}
 
 #butterflies {
   z-index: 3;
@@ -561,9 +558,6 @@ button:focus-visible {
     margin-top: 10vh;
   }
 
-  body[data-scene="transformation"] #scene {
-    transform: translateY(6vh);
-  }
 
   .wish-divider {
     margin: 21px auto;
