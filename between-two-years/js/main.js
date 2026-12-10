@@ -6,25 +6,53 @@
     const ctx = canvas?.getContext('2d');
 
     if (!canvas || !ctx) {
-        console.error('Universe canvas not found.');
+        console.error('BTY: Universe canvas not found.');
         return;
     }
 
+    /* =========================================
+       MAIN CONTROLLER
+    ========================================= */
+
+    const modules = {};
+
     const controller = {
-        scene: 0,
+        scene: 'universe',
         running: false,
         started: false,
         soundEnabled: false,
+
+        register(name, module) {
+            modules[name] = module;
+
+            if (typeof module.init === 'function') {
+                module.init(controller);
+            }
+
+            console.log(`BTY: ${name} module registered.`);
+        },
+
         dispatch(name, detail = {}) {
-            window.dispatchEvent(new CustomEvent(`bty:${name}`, {
-                detail
-            }));
+            window.dispatchEvent(
+                new CustomEvent(`bty:${name}`, { detail })
+            );
         }
     };
 
     window.BTY = controller;
 
-    const scenes = [
+    /* =========================================
+       SCENE SETTINGS
+    ========================================= */
+
+    const sceneDurations = {
+        journey: 9000,
+        transformation: 10000,
+        'new-year': 11000,
+        wish: 14000
+    };
+
+    const sceneOrder = [
         'universe',
         'journey',
         'transformation',
@@ -33,37 +61,34 @@
         'ending'
     ];
 
-    const sceneDurations = {
-        1: 10000,
-        2: 10000,
-        3: 9000,
-        4: 12000,
-        5: 10000
-    };
+    let sceneTimer = null;
+
+    /* =========================================
+       UNIVERSE BACKGROUND
+    ========================================= */
 
     let width = 0;
     let height = 0;
     let dpr = 1;
-    let animationId = null;
-    let sceneTimer = null;
-    let lastFrame = 0;
+
     let stars = [];
     let particles = [];
-    let elapsed = 0;
+
+    let animationId = null;
+    let lastFrame = 0;
 
     const reducedMotion = window.matchMedia(
         '(prefers-reduced-motion: reduce)'
     ).matches;
 
-    function random(min, max) {
-        return Math.random() * (max - min) + min;
-    }
+    const random = (min, max) =>
+        Math.random() * (max - min) + min;
 
     function resize() {
-        dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-
         width = window.innerWidth;
         height = window.innerHeight;
+
+        dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
         canvas.width = Math.floor(width * dpr);
         canvas.height = Math.floor(height * dpr);
@@ -74,20 +99,23 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
         createStars();
+        createParticles();
+
+        drawUniverse(0);
     }
 
     function createStars() {
-        const amount = Math.min(
-            Math.floor((width * height) / 6500),
-            180
+        const count = Math.min(
+            Math.floor(width * height / 6000),
+            200
         );
 
-        stars = Array.from({ length: amount }, () => ({
+        stars = Array.from({ length: count }, () => ({
             x: random(0, width),
             y: random(0, height),
-            size: random(0.4, 1.6),
-            alpha: random(0.2, 0.9),
-            speed: random(0.1, 0.5),
+            size: random(0.4, 1.5),
+            alpha: random(0.2, 0.85),
+            speed: random(0.3, 1),
             phase: random(0, Math.PI * 2)
         }));
     }
@@ -98,13 +126,12 @@
             y: random(0, height),
             size: random(0.5, 1.5),
             speed: random(0.1, 0.35),
-            alpha: random(0.1, 0.45)
+            alpha: random(0.1, 0.4)
         }));
     }
 
-    function drawBackground() {
-        ctx.fillStyle = '#050711';
-        ctx.fillRect(0, 0, width, height);
+    function drawUniverse(time) {
+        ctx.clearRect(0, 0, width, height);
 
         const gradient = ctx.createRadialGradient(
             width * 0.5,
@@ -112,43 +139,39 @@
             0,
             width * 0.5,
             height * 0.45,
-            Math.max(width, height) * 0.75
+            Math.max(width, height) * 0.8
         );
 
-        gradient.addColorStop(0, 'rgba(25, 30, 55, 0.45)');
-        gradient.addColorStop(0.5, 'rgba(10, 14, 30, 0.2)');
-        gradient.addColorStop(1, 'rgba(2, 4, 12, 0)');
+        gradient.addColorStop(0, '#17192c');
+        gradient.addColorStop(0.5, '#0b0d19');
+        gradient.addColorStop(1, '#050509');
 
         ctx.fillStyle = gradient;
         ctx.fillRect(0, 0, width, height);
-    }
 
-    function drawStars(time) {
         for (const star of stars) {
             const twinkle = reducedMotion
                 ? 1
-                : 0.65 + Math.sin(
+                : 0.7 + Math.sin(
                     time * 0.001 * star.speed + star.phase
-                ) * 0.3;
+                ) * 0.25;
 
             ctx.globalAlpha = star.alpha * twinkle;
-            ctx.fillStyle = '#e9e7ff';
+            ctx.fillStyle = '#eee9ff';
 
             ctx.beginPath();
             ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
             ctx.fill();
         }
 
-        ctx.globalAlpha = 1;
-    }
-
-    function drawParticles() {
         for (const particle of particles) {
-            particle.y -= particle.speed;
+            if (!reducedMotion) {
+                particle.y -= particle.speed;
 
-            if (particle.y < -5) {
-                particle.y = height + 5;
-                particle.x = random(0, width);
+                if (particle.y < -5) {
+                    particle.y = height + 5;
+                    particle.x = random(0, width);
+                }
             }
 
             ctx.globalAlpha = particle.alpha;
@@ -169,17 +192,14 @@
     }
 
     function animate(time = 0) {
-        if (!controller.running) return;
+        if (!controller.running || document.hidden) return;
 
         animationId = requestAnimationFrame(animate);
 
         if (time - lastFrame < 30) return;
 
         lastFrame = time;
-
-        drawBackground();
-        drawStars(time);
-        drawParticles();
+        drawUniverse(time);
     }
 
     function startUniverse() {
@@ -204,98 +224,125 @@
         }
     }
 
-    function getSceneDuration(index) {
-        return sceneDurations[index] ?? 10000;
-    }
+    /* =========================================
+       MODULE CONTROL
+    ========================================= */
 
-    function setScene(index) {
-        if (index < 0 || index >= scenes.length) return;
+    function moduleAction(name, action, ...args) {
+        const module = modules[name];
 
-        clearTimeout(sceneTimer);
-
-        controller.scene = index;
-
-        document.body.dataset.scene = scenes[index];
-
-        document.querySelectorAll('[data-scene]').forEach(element => {
-            if (element === document.body) return;
-
-            element.classList.toggle(
-                'active',
-                element.dataset.scene === scenes[index]
-            );
-        });
-
-        handleSceneModules(scenes[index]);
-
-        controller.dispatch('scene-change', {
-            scene: scenes[index],
-            index
-        });
-
-        if (index > 0 && index < scenes.length - 1) {
-            sceneTimer = setTimeout(() => {
-                if (controller.started) {
-                    setScene(index + 1);
-                }
-            }, getSceneDuration(index));
-        }
-
-        if (index === scenes.length - 1) {
-            controller.dispatch('complete');
+        if (module && typeof module[action] === 'function') {
+            try {
+                module[action](...args);
+            } catch (error) {
+                console.error(
+                    `BTY: ${name}.${action} failed:`,
+                    error
+                );
+            }
         }
     }
 
     function handleSceneModules(scene) {
-        const actions = {
-            universe: {
-                flower: 'reset',
-                butterflies: 'stop',
-                fireworks: 'reset'
-            },
+        switch (scene) {
+            case 'universe':
+                moduleAction('flower', 'reset');
+                moduleAction('butterflies', 'stop');
+                moduleAction('fireworks', 'reset');
+                break;
 
-            journey: {
-                flower: 'stop',
-                butterflies: 'start',
-                fireworks: 'stop'
-            },
+            case 'journey':
+                moduleAction('flower', 'reset');
+                moduleAction('butterflies', 'start', 'journey');
+                moduleAction('fireworks', 'reset');
+                break;
 
-            transformation: {
-                flower: 'start',
-                butterflies: 'start',
-                fireworks: 'stop'
-            },
+            case 'transformation':
+                moduleAction('flower', 'start', 'transformation');
+                moduleAction('butterflies', 'start', 'transformation');
+                moduleAction('fireworks', 'reset');
+                break;
 
-            'new-year': {
-                flower: 'stop',
-                butterflies: 'stop',
-                fireworks: 'start'
-            },
+            case 'new-year':
+                moduleAction('flower', 'stop');
+                moduleAction('butterflies', 'stop');
+                moduleAction('fireworks', 'start', 'new-year');
+                break;
 
-            wish: {
-                flower: 'start',
-                butterflies: 'start',
-                fireworks: 'stop'
-            },
+            case 'wish':
+                moduleAction('flower', 'start', 'wish');
+                moduleAction('butterflies', 'start', 'wish');
+                moduleAction('fireworks', 'stop');
+                break;
 
-            ending: {
-                flower: 'reset',
-                butterflies: 'stop',
-                fireworks: 'reset'
-            }
-        };
-
-        const sceneActions = actions[scene];
-        if (!sceneActions) return;
-
-        for (const [moduleName, action] of Object.entries(sceneActions)) {
-            const module = window[moduleName + 'Module'];
-
-            if (module && typeof module[action] === 'function') {
-                module[action]();
-            }
+            case 'ending':
+                moduleAction('flower', 'reset');
+                moduleAction('butterflies', 'stop');
+                moduleAction('fireworks', 'reset');
+                break;
         }
     }
+
+    /* =========================================
+       SCENE TRANSITIONS
+    ========================================= */
+
+    function updateProgress(index) {
+        const dots = document.querySelectorAll('.progress-dot');
+
+        dots.forEach((dot, i) => {
+            dot.classList.toggle('active', i === index);
+        });
+    }
+
+    function setScene(scene) {
+        const index = sceneOrder.indexOf(scene);
+
+        if (index === -1) return;
+
+        clearTimeout(sceneTimer);
+
+        controller.scene = scene;
+
+        document.body.dataset.scene = scene;
+
+        document.querySelectorAll('.story-scene').forEach(element => {
+            element.classList.toggle(
+                'active',
+                element.id === `scene-${scene}`
+            );
+        });
+
+        updateProgress(index);
+        handleSceneModules(scene);
+
+        controller.dispatch('scene-change', {
+            scene,
+            index
+        });
+
+        const duration = sceneDurations[scene];
+
+        if (duration) {
+            sceneTimer = setTimeout(() => {
+                if (!controller.started) return;
+
+                const nextScene = sceneOrder[index + 1];
+
+                if (nextScene) {
+                    setScene(nextScene);
+                }
+            }, duration);
+        }
+
+        if (scene === 'ending') {
+            controller.dispatch('complete');
+        }
+    }
+
+    /* =========================================
+       START BUTTON
+    ========================================= */
 
     function startExperience() {
         if (controller.started) return;
@@ -304,45 +351,41 @@
 
         document.body.classList.add('experience-started');
 
-        const loading = document.getElementById('loading');
-        if (loading) loading.classList.add('hidden');
-
-        const intro = document.getElementById('intro');
-        if (intro) intro.classList.add('hidden');
-
         startUniverse();
-        setScene(1);
+
+        setScene('journey');
     }
+
+    /* =========================================
+       REPLAY BUTTON
+    ========================================= */
 
     function resetExperience() {
         clearTimeout(sceneTimer);
 
         controller.started = false;
-        controller.scene = 0;
+        controller.soundEnabled = false;
+
+        document.body.classList.remove('experience-started');
 
         stopUniverse();
 
         handleSceneModules('universe');
 
-        document.body.classList.remove('experience-started');
+        const soundButton = document.getElementById('sound-toggle');
 
-        const loading = document.getElementById('loading');
-        if (loading) loading.classList.add('hidden');
+        if (soundButton) {
+            soundButton.setAttribute('aria-pressed', 'false');
+        }
 
-        document.querySelectorAll('[data-scene]').forEach(element => {
-            if (element === document.body) return;
-            element.classList.remove('active');
-        });
+        setScene('universe');
 
-        const intro = document.getElementById('intro');
-        if (intro) intro.classList.remove('hidden');
-
-        document.body.dataset.scene = 'universe';
-
-        drawBackground();
-        drawStars(0);
-        drawParticles();
+        drawUniverse(0);
     }
+
+    /* =========================================
+       SOUND BUTTON
+    ========================================= */
 
     function toggleSound() {
         controller.soundEnabled = !controller.soundEnabled;
@@ -361,44 +404,64 @@
         });
     }
 
+    /* =========================================
+       BUTTON CONNECTIONS
+    ========================================= */
+
     function bindControls() {
-        document.getElementById('enter-button')
-            ?.addEventListener('click', startExperience);
+        const enterButton = document.getElementById('enter-button');
+        const replayButton = document.getElementById('replay-button');
+        const soundButton = document.getElementById('sound-toggle');
 
-        document.getElementById('replay-button')
-            ?.addEventListener('click', resetExperience);
-
-        document.getElementById('sound-toggle')
-            ?.addEventListener('click', toggleSound);
+        enterButton?.addEventListener('click', startExperience);
+        replayButton?.addEventListener('click', resetExperience);
+        soundButton?.addEventListener('click', toggleSound);
     }
+
+    /* =========================================
+       PAGE VISIBILITY
+    ========================================= */
 
     document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
             stopUniverse();
-        } else if (controller.started) {
+        } else {
             startUniverse();
         }
     });
 
-    window.addEventListener('resize', resize);
+    window.addEventListener('resize', resize, {
+        passive: true
+    });
+
+    /* =========================================
+       INITIALIZATION
+    ========================================= */
 
     function initialize() {
         resize();
-        createParticles();
         bindControls();
 
-        drawBackground();
-        drawStars(0);
-        drawParticles();
+        // Keep the intro visible.
+        setScene('universe');
 
-        const loading = document.getElementById('loading');
+        // Hide the loading overlay, not the intro.
+        const loadingScreen = document.getElementById('loading-screen');
 
-        if (loading) {
+        if (loadingScreen) {
             requestAnimationFrame(() => {
-                loading.classList.add('hidden');
+                loadingScreen.classList.add('hidden');
             });
         }
+
+        // Start the background only.
+        // The actual experience waits for the button.
+        startUniverse();
+
+        console.log('BETWEEN TWO YEARS initialized.');
+        console.log('Waiting for the Enter button.');
     }
 
     initialize();
+
 })();
