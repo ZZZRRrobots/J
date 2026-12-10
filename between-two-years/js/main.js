@@ -365,6 +365,17 @@
 
         controller.started = false;
         controller.soundEnabled = false;
+        getCanvas(id) {
+    return document.getElementById(id);
+},
+
+getDimensions() {
+    return {
+        width: window.innerWidth,
+        height: window.innerHeight,
+        pixelRatio: Math.min(window.devicePixelRatio || 1, 2)
+    };
+},
 
         document.body.classList.remove('experience-started');
 
