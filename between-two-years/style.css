@@ -99,10 +99,13 @@ button {
     visibility 1.5s ease;
 }
 
+
 .story-scene.active {
   opacity: 1;
   visibility: visible;
+  pointer-events: auto;
 }
+
 
 .scene-content {
   width: min(100%, 760px);
