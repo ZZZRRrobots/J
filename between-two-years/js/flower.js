@@ -1366,6 +1366,20 @@
 
         drawGyp(scene, true);
 
+        // Keep the bouquet below the heading and comfortably
+        // inside the visible area on phones and desktop screens.
+        const flowerScale = isMobile() ? 0.76 : 0.80;
+        const flowerOffsetY = isMobile() ? 95 : 105;
+
+        for (let i = 0; i < vertices.length; i += 8) {
+            vertices[i] =
+                500 + (vertices[i] - 500) * flowerScale;
+
+            vertices[i + 1] =
+                550 + (vertices[i + 1] - 550) * flowerScale
+                + flowerOffsetY;
+        }
+
         gl.clear(gl.COLOR_BUFFER_BIT);
 
         gl.viewport(
