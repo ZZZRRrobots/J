@@ -77,9 +77,7 @@
         return Math.atan2(b[1] - a[1], b[0] - a[0]);
     };
 
-    /* =========================================
-       COLOR PALETTE
-    ========================================= */
+    /* COLOR PALETTE */
 
     const PALETTE = {
         petal: "#f7f0e5",
@@ -95,9 +93,7 @@
     const LEAF_MID = "#627d53";
     const LEAF_LIGHT = "#a0a77b";
 
-    /* =========================================
-       RENDERER
-    ========================================= */
+    /* RENDERER */
 
     let canvas;
     let gl;
@@ -116,6 +112,8 @@
     let lastFrame = 0;
     let T = 0;
 
+    let bloomCompleteSent = false;
+
     let vertices = [];
     let scene = null;
 
@@ -133,9 +131,7 @@
         desktop: 45
     };
 
-    /* =========================================
-       SHADERS
-    ========================================= */
+    /* SHADERS */
 
     const vertexShader = `#version 300 es
         in vec2 a_position;
@@ -293,9 +289,7 @@
         return window.innerWidth < 700;
     }
 
-    /* =========================================
-       RESPONSIVE VIEWPORT
-    ========================================= */
+    /* RESPONSIVE VIEWPORT */
 
     function updateViewport() {
         if (!gl || !canvas) return;
@@ -360,9 +354,7 @@
         );
     }
 
-    /* =========================================
-       GEOMETRY
-    ========================================= */
+    /* GEOMETRY */
 
     const addVertex = (x, y, color, u = 0, v = 0) => {
         vertices.push(
@@ -455,9 +447,7 @@
         ];
     }
 
-    /* =========================================
-       WIND
-    ========================================= */
+    /* WIND */
 
     function wind(x, y) {
         const lift = clamp((1090 - y) / 800, 0, 1);
@@ -493,9 +483,7 @@
         }
     }
 
-    /* =========================================
-       PETAL MESH
-    ========================================= */
+    /* PETAL MESH */
 
     function petalMesh(
         ox, oy, angle, L, W,
@@ -575,7 +563,6 @@
             }
         }
 
-        // Fine central petal vein
         const vein = [];
 
         for (let i = 0; i <= 18; i++) {
@@ -615,9 +602,7 @@
         }
     }
 
-    /* =========================================
-       LEAF MESH
-    ========================================= */
+    /* LEAF MESH */
 
     function leafMesh(ox, oy, angle, L, W, bend, tint = 0) {
         const dark = LEAF_DARK;
@@ -679,9 +664,7 @@
         line(a, b, 1.5, [.78, .78, .59, .45]);
     }
 
-    /* =========================================
-       BOUQUET CONSTRUCTION
-    ========================================= */
+    /* BOUQUET CONSTRUCTION */
 
     const STEM_DUR = 2.6;
     const LEAF_START = 1;
@@ -840,9 +823,7 @@
         return S;
     }
 
-    /* =========================================
-       DECORATIVE FILLERS
-    ========================================= */
+    /* DECORATIVE FILLERS */
 
     function addFillers(S) {
         const random = rng(29);
@@ -1060,9 +1041,7 @@
         });
     }
 
-    /* =========================================
-       ANIMATION STATES
-    ========================================= */
+    /* ANIMATION STATES */
 
     const stemProgress = st =>
         easeInOut(prog(T, st.start, STEM_DUR));
@@ -1084,9 +1063,7 @@
         return { grow, blush, open };
     }
 
-    /* =========================================
-       DRAW STEMS AND LEAVES
-    ========================================= */
+    /* DRAW STEMS AND LEAVES */
 
     function drawStem(st) {
         curve(
@@ -1120,9 +1097,7 @@
         );
     }
 
-    /* =========================================
-       DRAW LILIES
-    ========================================= */
+    /* DRAW LILIES */
 
     function drawBud(b, palette) {
         const sp = stemProgress(b.stemRef);
@@ -1254,9 +1229,7 @@
         }
     }
 
-    /* =========================================
-       RUSCUS
-    ========================================= */
+    /* RUSCUS */
 
     function drawRuscus(S) {
         for (const sprig of S.ruscus) {
@@ -1293,9 +1266,7 @@
         }
     }
 
-    /* =========================================
-       GYPSOPHILA
-    ========================================= */
+    /* GYPSOPHILA */
 
     function drawGyp(S, front) {
         for (const cloud of S.gyp) {
@@ -1365,9 +1336,7 @@
         }
     }
 
-    /* =========================================
-       BOUQUET RENDER
-    ========================================= */
+    /* BOUQUET RENDER */
 
     function render() {
         if (!gl || !scene || destroyed) return;
@@ -1429,9 +1398,7 @@
         );
     }
 
-    /* =========================================
-       ANIMATION LOOP
-    ========================================= */
+    /* ANIMATION LOOP */
 
     function frame(now) {
         if (!running || destroyed) return;
@@ -1445,6 +1412,16 @@
         lastFrame = now;
         T = Math.max(0, (now - startTime) / 1000);
 
+        // The last fully opening lily finishes at approximately
+        // 13.6 seconds. Signal completion after a small safety margin.
+        if (!bloomCompleteSent && T >= 14) {
+            bloomCompleteSent = true;
+
+            api.dispatch('flower-bloom-complete', {
+                time: T
+            });
+        }
+
         render();
     }
 
@@ -1457,6 +1434,8 @@
 
         // The flower is already blooming when the wish appears.
         T = sceneName === "wish" ? 13 : 0;
+
+        bloomCompleteSent = sceneName === "wish";
 
         startTime = performance.now() - T * 1000;
         lastFrame = 0;
@@ -1483,6 +1462,7 @@
         T = 0;
         startTime = 0;
         lastFrame = 0;
+        bloomCompleteSent = false;
 
         if (gl && !destroyed) {
             gl.clearColor(0, 0, 0, 0);
@@ -1490,9 +1470,7 @@
         }
     }
 
-    /* =========================================
-       RESIZE / DEVICE CHANGES
-    ========================================= */
+    /* RESIZE / DEVICE CHANGES */
 
     function handleResize() {
         if (!initialized || destroyed) return;
@@ -1504,9 +1482,7 @@
         }
     }
 
-    /* =========================================
-       WEBGL RESOURCE CLEANUP
-    ========================================= */
+    /* WEBGL RESOURCE CLEANUP */
 
     function destroy() {
         stop();
@@ -1521,9 +1497,7 @@
         initialized = false;
     }
 
-    /* =========================================
-       MODULE INTERFACE
-    ========================================= */
+    /* MODULE INTERFACE */
 
     const flowerModule = {
         init(controller) {
@@ -1574,11 +1548,8 @@
         },
 
         start,
-
         stop,
-
         reset,
-
         destroy,
 
         getState() {
@@ -1586,7 +1557,8 @@
                 initialized,
                 running,
                 time: T,
-                fps: targetFPS
+                fps: targetFPS,
+                bloomCompleteSent
             };
         }
     };
