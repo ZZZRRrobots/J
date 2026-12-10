@@ -3,6 +3,7 @@
   "use strict";
 
   const canvas = document.getElementById("butterflies");
+
   if (!canvas) {
     console.warn("BTY Butterflies: #butterflies canvas not found.");
     return;
@@ -11,16 +12,14 @@
   const ctx = canvas.getContext("2d", { alpha: true });
   if (!ctx) return;
 
-  const reducedMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)"
-  ).matches;
-
   const COLORS = {
     ivory: [255, 246, 224],
     gold: [230, 190, 112],
     champagne: [255, 220, 163],
     white: [255, 255, 248]
   };
+
+  const BUTTERFLY_COUNT = 3;
 
   let width = 0;
   let height = 0;
@@ -30,14 +29,10 @@
   let lastFrame = 0;
   let running = false;
   let scene = "journey";
-  let controller = null;
   let resizeObserver = null;
 
   const random = (min, max) =>
     Math.random() * (max - min) + min;
-
-  const clamp = (value, min, max) =>
-    Math.max(min, Math.min(max, value));
 
   function resize() {
     const rect = canvas.getBoundingClientRect();
@@ -46,7 +41,10 @@
     height = Math.max(1, rect.height || window.innerHeight);
 
     const mobile = width < 700;
-    dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2);
+    dpr = Math.min(
+      window.devicePixelRatio || 1,
+      mobile ? 1.5 : 2
+    );
 
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
@@ -58,30 +56,32 @@
     const mobile = width < 700;
 
     return {
-      x: random(-width * 0.1, width * 1.1),
-      y: random(height * 0.12, height * 0.85),
+      x: random(width * 0.15, width * 0.85),
+      y: random(height * 0.2, height * 0.8),
 
-      size: random(mobile ? 7 : 9, mobile ? 14 : 19),
-      speed: random(0.35, 0.9),
+      size: random(mobile ? 8 : 10, mobile ? 13 : 17),
+
+      speed: random(0.35, 0.65),
 
       angle: random(0, Math.PI * 2),
-      angleSpeed: random(0.002, 0.009),
+      angleSpeed: random(0.002, 0.005),
 
       phase: random(0, Math.PI * 2),
-      flapSpeed: random(0.045, 0.085),
 
-      drift: random(0.5, 1.5),
-      bob: random(0.7, 2),
+      // Slower wing movement: calm and graceful.
+      flapSpeed: random(0.009, 0.013),
 
-      opacity: random(0.65, 0.95),
-      glow: random(5, 13),
+      drift: random(0.6, 1.1),
+      bob: random(0.7, 1.5),
+
+      opacity: random(0.72, 0.92),
+      glow: random(7, 12),
 
       color: [
         COLORS.ivory,
         COLORS.gold,
-        COLORS.champagne,
-        COLORS.white
-      ][index % 4],
+        COLORS.champagne
+      ][index],
 
       targetX: random(width * 0.15, width * 0.85),
       targetY: random(height * 0.15, height * 0.8),
@@ -92,12 +92,9 @@
   }
 
   function createButterflies() {
-    const mobile = width < 700;
-    const count = reducedMotion ? 4 : mobile ? 9 : 16;
-
     butterflies = Array.from(
-      { length: count },
-      (_, i) => createButterfly(i)
+      { length: BUTTERFLY_COUNT },
+      (_, index) => createButterfly(index)
     );
   }
 
@@ -106,9 +103,6 @@
 
     ctx.save();
     ctx.scale(side, 1);
-
-    const upperX = 1.2;
-    const upperY = -1.5;
 
     ctx.beginPath();
     ctx.moveTo(0, 0);
@@ -149,19 +143,20 @@
     ctx.fillStyle = gradient;
     ctx.fill();
 
-    ctx.strokeStyle = `rgba(255,245,220,0.65)`;
+    ctx.strokeStyle = "rgba(255,245,220,0.65)";
     ctx.lineWidth = 0.65;
     ctx.stroke();
 
     // Delicate wing veins.
     ctx.beginPath();
-    ctx.moveTo(upperX, upperY);
+
+    ctx.moveTo(1, -1.5);
     ctx.quadraticCurveTo(
       12 * spread, -12,
       21 * spread, -13
     );
 
-    ctx.moveTo(upperX, upperY);
+    ctx.moveTo(1, -1.5);
     ctx.quadraticCurveTo(
       15 * spread, -3,
       23 * spread, -5
@@ -208,8 +203,10 @@
     const wingScale = 0.18 + flap * 0.82;
 
     ctx.save();
+
     ctx.translate(b.x, b.y);
     ctx.rotate(b.angle);
+    ctx.scale(b.size / 14, b.size / 14);
 
     ctx.globalAlpha = b.opacity;
 
@@ -234,11 +231,13 @@
     // Head.
     ctx.beginPath();
     ctx.arc(0, -5, 1.6, 0, Math.PI * 2);
+
     ctx.fillStyle = "#fff8e9";
     ctx.fill();
 
     // Antennae.
     ctx.beginPath();
+
     ctx.moveTo(-0.5, -5);
     ctx.quadraticCurveTo(-4, -11, -5, -12);
 
@@ -255,7 +254,8 @@
   function updateButterfly(b, delta, time) {
     const dt = Math.min(delta, 34) / 16.67;
 
-    b.angle += Math.sin(time * 0.0005 + b.phase) *
+    b.angle +=
+      Math.sin(time * 0.0005 + b.phase) *
       b.angleSpeed * dt;
 
     const dx = b.targetX - b.x;
@@ -268,11 +268,12 @@
 
     b.y += (
       Math.sin(b.angle) * b.speed * b.drift +
-      Math.sin(time * 0.001 + b.phase) * b.bob * 0.12 +
+      Math.sin(time * 0.001 + b.phase) *
+      b.bob * 0.12 +
       dy * 0.001
     ) * dt;
 
-    // Occasionally choose a new gentle flight direction.
+    // Choose another gentle destination.
     if (
       Math.abs(dx) < 35 &&
       Math.abs(dy) < 35
@@ -287,10 +288,10 @@
     if (b.y < -35) b.y = height + 25;
     if (b.y > height + 35) b.y = -25;
 
-    // A few faint sparkling particles behind them.
+    // Tiny sparkling trail.
     b.trailTimer += delta;
 
-    if (b.trailTimer > 100) {
+    if (b.trailTimer > 130) {
       b.trailTimer = 0;
 
       b.trail.push({
@@ -311,7 +312,14 @@
   function drawTrail(b) {
     for (const p of b.trail) {
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+
+      ctx.arc(
+        p.x,
+        p.y,
+        p.size,
+        0,
+        Math.PI * 2
+      );
 
       ctx.fillStyle =
         `rgba(255,225,170,${p.life * 0.35})`;
@@ -325,11 +333,16 @@
 
     animationId = requestAnimationFrame(render);
 
-    if (time - lastFrame < (width < 700 ? 33 : 22)) {
+    const frameInterval = width < 700 ? 33 : 22;
+
+    if (time - lastFrame < frameInterval) {
       return;
     }
 
-    const delta = lastFrame ? time - lastFrame : 16.67;
+    const delta = lastFrame
+      ? time - lastFrame
+      : 16.67;
+
     lastFrame = time;
 
     ctx.clearRect(0, 0, width, height);
@@ -349,14 +362,6 @@
 
     if (!butterflies.length) {
       createButterflies();
-    }
-
-    // The final scene has fewer, slower butterflies.
-    if (sceneName === "wish" || sceneName === "ending") {
-      butterflies.forEach(b => {
-        b.speed *= 0.65;
-        b.opacity = Math.min(b.opacity, 0.8);
-      });
     }
 
     running = true;
@@ -388,18 +393,12 @@
     createButterflies();
   }
 
-  function init(api) {
-    controller = api || null;
-
+  function init() {
     resize();
 
     if ("ResizeObserver" in window) {
       resizeObserver = new ResizeObserver(() => {
         resize();
-
-        if (running && !reducedMotion) {
-          createButterflies();
-        }
       });
 
       resizeObserver.observe(canvas);
@@ -423,7 +422,6 @@
     window.removeEventListener("resize", resize);
 
     butterflies = [];
-    controller = null;
   }
 
   const butterflyModule = {
@@ -444,13 +442,26 @@
     }
   };
 
-  if (window.BTY && typeof window.BTY.register === "function") {
-    window.BTY.register("butterflies", butterflyModule);
+  if (
+    window.BTY &&
+    typeof window.BTY.register === "function"
+  ) {
+    window.BTY.register(
+      "butterflies",
+      butterflyModule
+    );
   } else {
-    window.addEventListener("bty-ready", () => {
-      if (window.BTY) {
-        window.BTY.register("butterflies", butterflyModule);
-      }
-    }, { once: true });
+    window.addEventListener(
+      "bty-ready",
+      () => {
+        if (window.BTY) {
+          window.BTY.register(
+            "butterflies",
+            butterflyModule
+          );
+        }
+      },
+      { once: true }
+    );
   }
 })();
