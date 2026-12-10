@@ -10,9 +10,7 @@
         return;
     }
 
-    /* =========================================
-       MAIN CONTROLLER
-    ========================================= */
+    /* MAIN CONTROLLER */
 
     const modules = {};
 
@@ -45,7 +43,10 @@
                     module.init(controller);
                     console.log(`BTY: ${name} module registered.`);
                 } catch (error) {
-                    console.error(`BTY: ${name} initialization failed:`, error);
+                    console.error(
+                        `BTY: ${name} initialization failed:`,
+                        error
+                    );
                 }
             }
         },
@@ -59,13 +60,11 @@
 
     window.BTY = controller;
 
-    /* =========================================
-       SCENE SETTINGS
-    ========================================= */
+    /* SCENE SETTINGS */
 
     const sceneDurations = {
-        journey: 9000,
-        transformation: 10000,
+        journey: 4500,
+        transformation: 30000,
         'new-year': 11000,
         wish: 14000
     };
@@ -81,9 +80,7 @@
 
     let sceneTimer = null;
 
-    /* =========================================
-       UNIVERSE BACKGROUND
-    ========================================= */
+    /* UNIVERSE BACKGROUND */
 
     let width = 0;
     let height = 0;
@@ -242,9 +239,7 @@
         }
     }
 
-    /* =========================================
-       MODULE CONTROL
-    ========================================= */
+    /* MODULE CONTROL */
 
     function moduleAction(name, action, ...args) {
         const module = modules[name];
@@ -289,7 +284,7 @@
 
             case 'wish':
                 moduleAction('flower', 'start', 'wish');
-                moduleAction('butterflies', 'start', 'wish');
+                moduleAction('butterflies', 'stop');
                 moduleAction('fireworks', 'stop');
                 break;
 
@@ -301,9 +296,7 @@
         }
     }
 
-    /* =========================================
-       SCENE TRANSITIONS
-    ========================================= */
+    /* SCENE TRANSITIONS */
 
     function updateProgress(index) {
         const dots = document.querySelectorAll('.progress-dot');
@@ -358,9 +351,29 @@
         }
     }
 
-    /* =========================================
-       START BUTTON
-    ========================================= */
+    /* FLOWER BLOOM COMPLETION */
+
+    window.addEventListener('bty:flower-bloom-complete', () => {
+        if (
+            !controller.started ||
+            controller.scene !== 'transformation'
+        ) {
+            return;
+        }
+
+        clearTimeout(sceneTimer);
+
+        sceneTimer = setTimeout(() => {
+            if (
+                controller.started &&
+                controller.scene === 'transformation'
+            ) {
+                setScene('new-year');
+            }
+        }, 5000);
+    });
+
+    /* START EXPERIENCE */
 
     function startExperience() {
         if (controller.started) return;
@@ -374,9 +387,7 @@
         setScene('journey');
     }
 
-    /* =========================================
-       REPLAY BUTTON
-    ========================================= */
+    /* REPLAY EXPERIENCE */
 
     function resetExperience() {
         clearTimeout(sceneTimer);
@@ -402,9 +413,7 @@
         startUniverse();
     }
 
-    /* =========================================
-       SOUND BUTTON
-    ========================================= */
+    /* SOUND BUTTON */
 
     function toggleSound() {
         controller.soundEnabled = !controller.soundEnabled;
@@ -423,9 +432,7 @@
         });
     }
 
-    /* =========================================
-       BUTTON CONNECTIONS
-    ========================================= */
+    /* BUTTON CONNECTIONS */
 
     function bindControls() {
         const enterButton = document.getElementById('enter-button');
@@ -437,9 +444,7 @@
         soundButton?.addEventListener('click', toggleSound);
     }
 
-    /* =========================================
-       PAGE VISIBILITY
-    ========================================= */
+    /* PAGE VISIBILITY */
 
     document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
@@ -453,9 +458,7 @@
         passive: true
     });
 
-    /* =========================================
-       INITIALIZATION
-    ========================================= */
+    /* INITIALIZATION */
 
     function initialize() {
         resize();
