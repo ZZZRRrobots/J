@@ -425,7 +425,37 @@
       box-shadow: 0 12px 40px rgba(75, 145, 230, .35);
     }
 
-    /* BIRTHDAY SECTION */
+    /* CHRISTMAS ENTRY BUTTON */
+
+    .christmas-entry-button {
+      display: none;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      margin-top: 12px;
+      padding: 15px 18px;
+      border: 1px solid rgba(244, 215, 155, .5);
+      border-radius: 13px;
+      background: linear-gradient(110deg, #ad303b, #17613b);
+      color: #fff7e8;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, .2);
+      transition: transform .25s, filter .25s;
+    }
+
+    .christmas-entry-button:hover {
+      transform: translateY(-3px);
+      filter: brightness(1.12);
+    }
+
+    body.christmas-mode .christmas-entry-button {
+      display: flex;
+    }
+
+    /* BIRTHDAY AND CHRISTMAS ARCHIVE */
 
     .birthday-section {
       padding: 35px 0 100px;
@@ -492,6 +522,57 @@
       font-size: 25px;
     }
 
+    /* CHRISTMAS ARCHIVE CARD */
+
+    .christmas-archive-card {
+      display: none;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 25px;
+      padding: 30px;
+      margin-top: 16px;
+      border-radius: 22px;
+      transition: .3s;
+    }
+
+    .christmas-archive-card.visible {
+      display: grid;
+      animation: appear .7s ease both;
+    }
+
+    .christmas-archive-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(212, 165, 91, .5);
+      box-shadow: 0 18px 45px #0005;
+    }
+
+    .christmas-archive-icon {
+      width: 75px;
+      height: 75px;
+      display: grid;
+      place-items: center;
+      border-radius: 20px;
+      background: rgba(177, 48, 58, .15);
+      border: 1px solid rgba(212, 165, 91, .2);
+      font-size: 34px;
+    }
+
+    .christmas-archive-info h3 {
+      font-size: 21px;
+      margin-bottom: 7px;
+    }
+
+    .christmas-archive-info p {
+      color: #8da8c8;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .christmas-archive-arrow {
+      color: #d8b56e;
+      font-size: 25px;
+    }
+
     /* FOOTER */
 
     footer {
@@ -509,6 +590,169 @@
       display: flex;
       justify-content: space-between;
       gap: 15px;
+    }
+
+    /* ==================================
+       TEMPORARY CHRISTMAS THEME
+       DEC 24 - DEC 25, 2026
+       EGYPT TIME (UTC+2)
+       ================================== */
+
+    body.christmas-mode {
+      background: #10251b;
+      color: #fff4e5;
+    }
+
+    body.christmas-mode::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: .2;
+      background-image:
+        radial-gradient(2px 2px at 20px 30px, #fff 98%, transparent),
+        radial-gradient(1.5px 1.5px at 80px 110px, #fff 98%, transparent),
+        radial-gradient(2px 2px at 150px 65px, #fff 98%, transparent),
+        radial-gradient(1px 1px at 210px 160px, #fff 98%, transparent);
+      background-size: 260px 210px;
+      animation: christmasSnow 16s linear infinite;
+    }
+
+    @keyframes christmasSnow {
+      from { background-position: 0 0; }
+      to { background-position: 0 210px; }
+    }
+
+    body.christmas-mode .background-glow {
+      background:
+        radial-gradient(ellipse at 50% 15%, rgba(173, 42, 51, .25), transparent 55%),
+        radial-gradient(ellipse at 10% 85%, rgba(31, 119, 65, .23), transparent 42%),
+        linear-gradient(180deg, transparent, rgba(5, 20, 13, .65));
+    }
+
+    body.christmas-mode .ambient-glow {
+      background: #23864e;
+      opacity: .15;
+    }
+
+    body.christmas-mode .ambient-glow.one {
+      background: #c83e45;
+    }
+
+    body.christmas-mode .nav-wrap {
+      background: rgba(8, 30, 20, .86);
+      border-bottom-color: rgba(226, 190, 112, .2);
+    }
+
+    body.christmas-mode .brand span,
+    body.christmas-mode .section-label {
+      color: #e8c77d;
+    }
+
+    body.christmas-mode .nav-link {
+      color: #c1d0c0;
+    }
+
+    body.christmas-mode .nav-link:hover,
+    body.christmas-mode .nav-link.active {
+      color: #fff7e9;
+      background: rgba(185, 54, 61, .2);
+    }
+
+    body.christmas-mode .live-dot {
+      background: #e9c979;
+      box-shadow: 0 0 14px #e9c979;
+    }
+
+    body.christmas-mode .gradient {
+      background: linear-gradient(100deg, #fff5e6 5%, #e5c47c 48%, #d85a5d 95%);
+      color: transparent;
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+
+    body.christmas-mode .hero-description,
+    body.christmas-mode .hero-note,
+    body.christmas-mode .section-heading p,
+    body.christmas-mode .birthday-info p,
+    body.christmas-mode .christmas-archive-info p {
+      color: #bdcdbf;
+    }
+
+    body.christmas-mode .glass {
+      background: linear-gradient(145deg, rgba(26, 77, 51, .86), rgba(12, 39, 27, .9));
+      border-color: rgba(224, 190, 117, .22);
+      box-shadow: 0 20px 70px rgba(0, 0, 0, .28), inset 0 1px rgba(255,255,255,.04);
+    }
+
+    body.christmas-mode .new-year-card::before {
+      background: #c83e45;
+      opacity: .23;
+    }
+
+    body.christmas-mode .card-top small,
+    body.christmas-mode .year-subtitle,
+    body.christmas-mode .card-bottom {
+      color: #d2d5bd;
+    }
+
+    body.christmas-mode .year-title {
+      background: linear-gradient(120deg, #fff4df, #e9c879 55%, #df6a65);
+      color: transparent;
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+
+    body.christmas-mode .time-unit {
+      background: rgba(177, 49, 57, .16);
+      border-color: rgba(229, 192, 119, .2);
+    }
+
+    body.christmas-mode .time-unit strong {
+      color: #fff1db;
+    }
+
+    body.christmas-mode .time-unit span {
+      color: #d3cbb3;
+    }
+
+    body.christmas-mode .card-bottom span:last-child {
+      color: #e8c77d;
+    }
+
+    body.christmas-mode .new-year-button {
+      border-color: rgba(229, 192, 119, .25);
+      background: rgba(183, 48, 58, .18);
+      color: #e4d3b8;
+    }
+
+    body.christmas-mode .new-year-button.unlocked {
+      color: #10251b;
+      background: linear-gradient(120deg, #f0d38f, #d9a94f);
+    }
+
+    body.christmas-mode .birthday-icon {
+      background: rgba(183, 48, 58, .16);
+      border-color: rgba(229, 192, 119, .2);
+    }
+
+    body.christmas-mode .birthday-arrow {
+      color: #e8c77d;
+    }
+
+    body.christmas-mode footer {
+      border-top-color: rgba(229, 192, 119, .16);
+    }
+
+    body.christmas-mode .christmas-entry-button {
+      display: flex;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      body.christmas-mode::before {
+        animation: none;
+      }
     }
 
     /* MOBILE */
@@ -590,40 +834,33 @@
         font-size: 8px;
       }
 
-      .birthday-card {
+      .birthday-card,
+      .christmas-archive-card {
         grid-template-columns: auto 1fr;
         gap: 16px;
         padding: 21px;
       }
 
-      .birthday-icon {
+      .birthday-icon,
+      .christmas-archive-icon {
         width: 58px;
         height: 58px;
         font-size: 27px;
       }
 
-      .birthday-info h3 {
+      .birthday-info h3,
+      .christmas-archive-info h3 {
         font-size: 17px;
       }
 
-      .birthday-arrow {
+      .birthday-arrow,
+      .christmas-archive-arrow {
         display: none;
       }
 
       .footer-inner {
         flex-direction: column;
         text-align: center;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *,
-      *::before,
-      *::after {
-        animation-duration: .01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: .01ms !important;
-        scroll-behavior: auto !important;
       }
     }
   </style>
@@ -735,23 +972,35 @@
             🔒 THE NEW YEAR IS STILL LOCKED
           </a>
 
+          <!-- TEMPORARY CHRISTMAS ENTRY -->
+
+          <a
+            id="christmasEntry"
+            class="christmas-entry-button"
+            href="/christmas/"
+          >
+            🎄 ENTER THE CHRISTMAS WEBSITE →
+          </a>
+
         </div>
       </div>
     </section>
 
-    <!-- BIRTHDAY ARCHIVE -->
+    <!-- ARCHIVE -->
 
     <section class="birthday-section">
       <div class="container">
 
         <div class="section-heading">
           <div class="section-label">A COLLECTION OF SPECIAL DAYS</div>
-          <h2>Every birthday tells a story. 🎂</h2>
+          <h2>Every special day tells a story. ✨</h2>
           <p>
             Past celebrations, favorite memories, and the next
-            birthday waiting to become another beautiful memory.
+            special day waiting to become another beautiful memory.
           </p>
         </div>
+
+        <!-- BIRTHDAY ARCHIVE -->
 
         <a class="birthday-card glass" href="Birthday.html">
 
@@ -766,6 +1015,29 @@
           </div>
 
           <span class="birthday-arrow">↗</span>
+
+        </a>
+
+        <!-- CHRISTMAS ARCHIVE
+             Appears automatically after Dec 25 ends -->
+
+        <a
+          class="christmas-archive-card glass"
+          id="christmasArchive"
+          href="/christmas/"
+        >
+
+          <div class="christmas-archive-icon">🎄</div>
+
+          <div class="christmas-archive-info">
+            <h3>Christmas 2026</h3>
+            <p>
+              Revisit the Christmas surprise, the lights,
+              the little present, and the memories.
+            </p>
+          </div>
+
+          <span class="christmas-archive-arrow">↗</span>
 
         </a>
 
@@ -784,7 +1056,63 @@
 
   </main>
 
-  <!-- COUNTDOWN -->
+  <!-- SEASONAL CHRISTMAS THEME -->
+
+  <script>
+    (() => {
+      'use strict';
+
+      /*
+        Christmas mode:
+        Starts: Dec 24, 2026 at 00:00 Egypt time.
+        Ends:   Dec 26, 2026 at 00:00 Egypt time.
+
+        Egypt is UTC+2 during this period.
+
+        The archive entry becomes visible at the end time.
+      */
+
+      const CHRISTMAS_START =
+        new Date('2026-12-24T00:00:00+02:00').getTime();
+
+      const CHRISTMAS_END =
+        new Date('2026-12-26T00:00:00+02:00').getTime();
+
+      const archiveCard =
+        document.getElementById('christmasArchive');
+
+      function updateChristmasMode() {
+        const now = Date.now();
+
+        const isChristmas =
+          now >= CHRISTMAS_START &&
+          now < CHRISTMAS_END;
+
+        const christmasHasEnded =
+          now >= CHRISTMAS_END;
+
+        document.body.classList.toggle(
+          'christmas-mode',
+          isChristmas
+        );
+
+        // Keep the Christmas archive hidden during the live event.
+        // Show it permanently once the event has ended.
+        archiveCard.classList.toggle(
+          'visible',
+          christmasHasEnded
+        );
+      }
+
+      // Run immediately on page load.
+      updateChristmasMode();
+
+      // Recheck periodically, including if the page stays open at midnight.
+      window.setInterval(updateChristmasMode, 10000);
+    })();
+  </script>
+
+  <!-- NEW YEAR COUNTDOWN -->
 
   <script>
     (() => {
@@ -793,9 +1121,6 @@
       /*
         New Year target:
         January 1, 2027 at 00:00 in Egypt (UTC+2).
-
-        The explicit timezone means visitors' local
-        timezone settings cannot change the unlock time.
       */
 
       const NEW_YEAR_TARGET =
@@ -880,10 +1205,8 @@
         }
       });
 
-      // Check immediately when the page loads.
       updateCountdown();
 
-      // Update the display every second.
       if (!unlocked) {
         timer = setInterval(updateCountdown, 1000);
       }
@@ -938,6 +1261,9 @@
       function draw(time) {
         ctx.clearRect(0, 0, width, height);
 
+        const christmasMode =
+          document.body.classList.contains('christmas-mode');
+
         for (const star of stars) {
           const twinkle = reduceMotion
             ? 1
@@ -953,8 +1279,12 @@
             Math.PI * 2
           );
 
+          const color = christmasMode
+            ? '255, 230, 185'
+            : '174, 211, 255';
+
           ctx.fillStyle =
-            `rgba(174, 211, 255, ${star.opacity * twinkle})`;
+            `rgba(${color}, ${star.opacity * twinkle})`;
 
           ctx.fill();
 
@@ -990,4 +1320,3 @@
 
 </body>
 </html>
-.
