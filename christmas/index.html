@@ -4,84 +4,212 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080f20">
-  <title>A Christmas Wish</title>
+  <meta name="theme-color" content="#10251b">
+
+  <title>A Christmas Wish 🎄</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-  <canvas id="sky"></canvas>
-  <div class="glow glow-one"></div>
-  <div class="glow glow-two"></div>
 
-  <main>
-    <div class="scene-counter" id="counter">A LITTLE CHRISTMAS MAGIC</div>
+  <canvas id="snow"></canvas>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
 
+  <main id="experience">
+
+    <!-- SCENE 1: ENTRANCE -->
     <section class="scene active" id="scene-0">
-      <div class="eyebrow">✦ A SPECIAL LITTLE SURPRISE ✦</div>
-      <h1 class="main-title">A Christmas<br><span>Wish</span></h1>
-      <p class="description">There's a little Christmas magic waiting for you...</p>
-      <button class="action" id="start">Open your Christmas gift <span>→</span></button>
+      <div class="holly holly-top">❧</div>
+
+      <div class="intro-content">
+        <div class="eyebrow">A LITTLE HOLIDAY SURPRISE</div>
+
+        <div class="wreath">
+          <span class="wreath-icon">🎄</span>
+          <span class="wreath-star">✦</span>
+          <span class="wreath-berry">●</span>
+        </div>
+
+        <h1>
+          A Christmas<br>
+          <span>Wish</span>
+        </h1>
+
+        <p class="intro-subtitle">
+          Something special is waiting for you.
+        </p>
+
+        <button class="main-button" id="startBtn">
+          Open your surprise <span>→</span>
+        </button>
+      </div>
+
+      <div class="corner-decoration bottom-left">❋</div>
+      <div class="corner-decoration bottom-right">❋</div>
     </section>
 
+
+    <!-- SCENE 2: THE FOREST -->
     <section class="scene" id="scene-1">
-      <div class="eyebrow">A WINTER WONDERLAND</div>
-      <h2 class="heading">Follow the lights</h2>
-      <p class="description">Somewhere beyond the snow, a little Christmas magic is waiting.</p>
-      <div class="forest-lights" aria-hidden="true">
-        <span>✦</span><span>·</span><span>✧</span><span>·</span><span>✦</span>
+      <div class="scene-content">
+        <div class="eyebrow">A WINTER EVENING</div>
+
+        <div class="forest">
+          <div class="forest-tree tree-one">♠</div>
+          <div class="forest-tree tree-two">♠</div>
+          <div class="forest-tree tree-three">♠</div>
+          <div class="forest-tree tree-four">♠</div>
+
+          <div class="forest-lights">
+            <i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i>
+          </div>
+
+          <div class="forest-ground"></div>
+        </div>
+
+        <h2>A little <span>magic</span> in the air.</h2>
+
+        <p>
+          The lights are glowing, the world feels quieter,
+          and something lovely is just around the corner.
+        </p>
+
+        <button class="main-button next-scene">
+          Let's see <span>→</span>
+        </button>
       </div>
-      <button class="action next">Let's see <span>→</span></button>
     </section>
 
+
+    <!-- SCENE 3: CHRISTMAS TREE -->
     <section class="scene" id="scene-2">
-      <div class="eyebrow">MADE OF A LITTLE MAGIC</div>
-      <h2 class="heading">A tree full of wishes</h2>
-      <p class="description">Every little light has a little bit of magic in it.</p>
-      <div class="tree-wrap">
-        <canvas id="tree"></canvas>
-        <div class="tree-star">✦</div>
+      <div class="scene-content">
+        <div class="eyebrow">MADE OF LITTLE SPARKLES</div>
+
+        <h2>A tree full of <span>memories.</span></h2>
+
+        <div class="tree-wrapper">
+          <canvas id="treeCanvas"></canvas>
+          <div class="tree-star">✦</div>
+        </div>
+
+        <p>
+          Every little light makes the whole scene brighter.
+        </p>
+
+        <button class="main-button next-scene">
+          One more thing <span>→</span>
+        </button>
       </div>
-      <button class="action next">There's more <span>→</span></button>
     </section>
 
+
+    <!-- SCENE 4: THE PRESENT -->
     <section class="scene" id="scene-3">
-      <div class="eyebrow">JUST FOR YOU</div>
-      <h2 class="heading">A little present</h2>
-      <p class="description">Well... you can't have Christmas without opening a present.</p>
-      <button class="present" id="present" aria-label="Open the Christmas present">
-        <span class="present-bow">✦</span>
-        <span class="present-box">🎁</span>
-        <span class="present-hint">TAP TO OPEN</span>
-      </button>
-      <p class="reveal-text" id="present-reveal">A little happiness, wrapped up just for you. ✨</p>
-      <button class="action next" id="after-present">Continue <span>→</span></button>
-    </section>
+      <div class="scene-content">
+        <div class="eyebrow">SOMETHING FOR YOU</div>
 
-    <section class="scene" id="scene-4">
-      <div class="eyebrow">A CHRISTMAS WISH</div>
-      <h2 class="heading">Merry Christmas,<br><span>Jaidaa!</span></h2>
-      <div class="message">
-        <p>I hope your Christmas is filled with little moments that make you smile, unexpected happiness, cozy memories, and a little bit of magic.</p>
-        <p>May every light on the Christmas tree remind you that even the smallest things can make a day special.</p>
-        <p>Keep being your wonderful self, enjoy every moment, and never run out of reasons to smile.</p>
-        <p class="closing">You deserve a Christmas as lovely as the magic of the season. ✨</p>
+        <h2>A little <span>present.</span></h2>
+
+        <p>Well... it wouldn't be a surprise without a gift.</p>
+
+        <button class="gift" id="giftBtn" aria-label="Open the present">
+          <span class="gift-bow">🎀</span>
+          <span class="gift-box">🎁</span>
+          <span class="gift-sparkle">✦</span>
+        </button>
+
+        <p class="gift-hint" id="giftHint">
+          Tap the present to open it.
+        </p>
+
+        <div class="gift-reveal" id="giftReveal">
+          <div class="gift-reveal-icon">✨</div>
+          <h3>A little reminder</h3>
+          <p>
+            Some of the best things aren't wrapped.
+            They're the moments, memories, and people
+            who make ordinary days special.
+          </p>
+          <button class="main-button" id="giftContinue">
+            Continue <span>→</span>
+          </button>
+        </div>
       </div>
-      <button class="action next">One last thing <span>→</span></button>
     </section>
 
-    <section class="scene" id="scene-5">
-      <div class="eyebrow">THE MAGIC OF CHRISTMAS</div>
-      <div class="final-star">✧</div>
-      <h2 class="final-title">May your days<br>be full of <span>wonder.</span></h2>
-      <p class="description">Merry Christmas, Jaidaa. 🎄</p>
-      <div class="final-sparkle">✦　·　✧　·　✦</div>
-      <p class="signature">Made with a little Christmas magic.</p>
+
+    <!-- SCENE 5: THE MESSAGE -->
+    <section class="scene" id="scene-4">
+      <div class="message-card">
+        <div class="message-decoration">❋</div>
+
+        <div class="eyebrow">A LITTLE NOTE FOR YOU</div>
+
+        <h2>Merry Christmas,<br><span>Jaidaa!</span> 🎄</h2>
+
+        <div class="message-divider">✦</div>
+
+        <p>
+          I hope today brings you happiness in the little things,
+          unexpected surprises, and moments that turn into lovely memories.
+        </p>
+
+        <p>
+          I hope the days ahead give you plenty of reasons to smile,
+          new things to look forward to, and beautiful moments
+          with the people who matter to you.
+        </p>
+
+        <p>
+          Keep being yourself, keep enjoying the little things,
+          and never forget that you deserve all the good things
+          life has to offer.
+        </p>
+
+        <p class="message-ending">
+          Here's a little something to make your day a bit more special. ✨
+        </p>
+
+        <button class="main-button next-scene">
+          One last surprise <span>→</span>
+        </button>
+      </div>
     </section>
+
+
+    <!-- SCENE 6: FINALE -->
+    <section class="scene" id="scene-5">
+      <div class="finale-content">
+        <div class="finale-lights">✦ ❋ ✦</div>
+
+        <div class="finale-tree">🎄</div>
+
+        <h2>Have a wonderful<br><span>day, Jaidaa.</span></h2>
+
+        <p>
+          Sending you warm wishes and a little extra happiness.
+        </p>
+
+        <div class="finale-signature">
+          Made with care <span>♥</span>
+        </div>
+
+        <button class="replay-button" id="replayBtn">
+          ↻ Experience again
+        </button>
+      </div>
+    </section>
+
   </main>
 
-  <script src="js/main.js"></script>
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>
