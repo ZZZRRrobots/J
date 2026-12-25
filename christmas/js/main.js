@@ -9,8 +9,17 @@ const scenes = [...document.querySelectorAll(".scene")];
 let currentScene = 0;
 let treeCleanup = null;
 
+function stopTree() {
+  if (treeCleanup) {
+    treeCleanup();
+    treeCleanup = null;
+  }
+}
+
 function showScene(index) {
   if (index < 0 || index >= scenes.length) return;
+
+  stopTree();
 
   scenes[currentScene].classList.remove("active");
 
@@ -19,10 +28,7 @@ function showScene(index) {
   scenes[currentScene].classList.add("active");
 
   if (index === 2) {
-    if (treeCleanup) treeCleanup();
-
     const canvas = document.getElementById("treeCanvas");
-
     treeCleanup = createChristmasTree(canvas);
   }
 }
@@ -40,10 +46,7 @@ document.querySelectorAll(".next-scene").forEach(button => {
 document.addEventListener("next-scene", nextScene);
 
 document.getElementById("replayBtn").addEventListener("click", () => {
-  if (treeCleanup) {
-    treeCleanup();
-    treeCleanup = null;
-  }
+  stopTree();
 
   const gift = document.getElementById("giftBtn");
   const hint = document.getElementById("giftHint");
@@ -51,6 +54,7 @@ document.getElementById("replayBtn").addEventListener("click", () => {
 
   gift.style.display = "";
   gift.classList.remove("opened");
+  gift.style.transform = "";
 
   hint.style.display = "";
   hint.textContent = "Tap the present to open it.";
